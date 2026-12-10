@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Meet Azimbek Arslanbekov: cybersecurity student, board game enthusiast, and creative technology builder.">
+<title>Azimbek Arslanbekov — About Me</title>
+<style>
+:root { color-scheme: dark; --bg: #101827; --panel: #192437; --line: #34445b; --text: #f2f5f7; --muted: #b5c3d4; --accent: #efbb69; --cyan: #78d6cf; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; color: var(--text); background: radial-gradient(circle at 80% 8%, #20364c 0, transparent 34%), var(--bg); font-family: Tahoma, Verdana, Arial, sans-serif; line-height: 1.6; }
+a { color: inherit; }
+.wrap { width: min(1080px, calc(100% - 40px)); margin: auto; }
+header { border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 19px 0; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: bold; letter-spacing: .04em; }
+.logo-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--accent); border-radius: 9px; color: var(--accent); }
+nav { display: flex; gap: 22px; font-size: .88rem; color: var(--muted); }
+nav a { text-decoration: none; }
+nav a:hover, nav a:focus-visible { color: var(--accent); }
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 38px; padding: 80px 0 70px; }
+.kicker { color: var(--accent); font-size: .76rem; font-weight: bold; letter-spacing: .17em; text-transform: uppercase; }
+h1 { margin: 15px 0 18px; font-size: clamp(2.7rem, 6vw, 5.3rem); line-height: 1.08; letter-spacing: -.045em; }
+h1 span { color: var(--accent); }
+.lead { max-width: 540px; color: var(--muted); font-size: 1.1rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 27px; }
+.tags span { border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; color: #d6e3ec; font-size: .78rem; }
+.art { position: relative; display: grid; place-items: center; min-height: 340px; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; background: radial-gradient(circle, #25415a 0, #18283b 48%, #142033 75%); }
+.art::before { content: ""; position: absolute; inset: 0; opacity: .18; background-image: linear-gradient(#7aa7bf 1px, transparent 1px), linear-gradient(90deg, #7aa7bf 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(circle, black 15%, transparent 78%); }
+.art svg { position: relative; width: min(90%, 390px); height: auto; }
+.art-label { position: absolute; bottom: 18px; left: 22px; font-size: .7rem; letter-spacing: .17em; color: var(--cyan); }
+section { padding: 30px 0 56px; }
+.section-label { color: var(--accent); font-size: .75rem; font-weight: bold; letter-spacing: .16em; text-transform: uppercase; }
+h2 { margin: 8px 0 23px; font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.2; }
+.about { max-width: 760px; margin: 0; color: var(--muted); font-size: 1.05rem; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.card { min-height: 225px; padding: 25px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.card .icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 22px; border-radius: 14px; background: #284259; color: var(--cyan); }
+.card:nth-child(2) .icon { background: #483b38; color: var(--accent); }
+.card svg { width: 29px; height: 29px; }
+.card h3 { margin: 0 0 8px; font-size: 1.07rem; }
+.card p { margin: 0; color: var(--muted); font-size: .9rem; }
+.goal { display: flex; align-items: center; gap: 25px; padding: 29px; border: 1px solid #705b3b; border-radius: 18px; background: linear-gradient(110deg, #2e2d32, #1a2838); }
+.goal-symbol { flex: 0 0 auto; display: grid; place-items: center; width: 64px; height: 64px; border: 1px solid var(--accent); border-radius: 18px; color: var(--accent); font-size: 2rem; }
+.goal h3 { margin: 0 0 7px; }
+.goal p { margin: 0; color: var(--muted); }
+footer { padding: 30px 0 45px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+@media (max-width: 720px) { header .wrap { align-items: flex-start; } nav { flex-wrap: wrap; gap: 10px; justify-content: flex-end; } .hero { grid-template-columns: 1fr; padding: 55px 0 35px; } .art { min-height: 270px; } .cards { grid-template-columns: 1fr; } .card { min-height: auto; } .goal { align-items: flex-start; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo"><span class="logo-mark">AA</span> AZIMBEK</div>
+    <nav aria-label="Page sections"><a href="#about">About</a><a href="#hobbies">Hobbies</a><a href="#potential">Potential</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kicker">Hello, my name is</div>
+      <h1>Azimbek<br><span>Arslanbekov.</span></h1>
+      <p class="lead">I explore cybersecurity, build things with technology, and enjoy the strategy and creativity of board games.</p>
+      <div class="tags"><span>Cybersecurity</span><span>Board games</span><span>Creative projects</span></div>
+    </div>
+    <div class="art" role="img" aria-label="Illustration of connected network nodes around a shield">
+      <svg viewBox="0 0 400 330" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="200" cy="164" r="126" stroke="#6B93A7" stroke-opacity=".48" stroke-dasharray="5 8"/>
+        <circle cx="200" cy="164" r="87" stroke="#6B93A7" stroke-opacity=".45"/>
+        <path d="M200 164 90 104M200 164 319 93M200 164 330 231M200 164 96 247M90 104 96 247M319 93 330 231" stroke="#78D6CF" stroke-opacity=".6" stroke-width="2"/>
+        <circle cx="90" cy="104" r="12" fill="#78D6CF"/><circle cx="319" cy="93" r="10" fill="#EFBB69"/>
+        <circle cx="330" cy="231" r="12" fill="#78D6CF"/><circle cx="96" cy="247" r="10" fill="#EFBB69"/>
+        <circle cx="200" cy="164" r="59" fill="#203A4F" stroke="#EFBB69" stroke-width="2"/>
+        <path d="M200 130 225 140V159C225 177 214 191 200 198 186 191 175 177 175 159V140L200 130Z" stroke="#EFBB69" stroke-width="3" stroke-linejoin="round"/>
+        <path d="m188 163 8 8 17-19" stroke="#78D6CF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="art-label">EXPLORE · CONNECT · CREATE</span>
+    </div>
+  </div>
+
+  <section id="about">
+    <div class="section-label">01 / About me</div>
+    <h2>Curious about how things work.</h2>
+    <p class="about">I am a cybersecurity student who likes turning ideas into practical projects. I am interested in networks, digital security, and finding creative ways to learn and solve problems.</p>
+  </section>
+
+  <section id="hobbies">
+    <div class="section-label">02 / My hobbies</div>
+    <h2>What keeps me curious</h2>
+    <div class="cards">
+      <article class="card">
+        <div class="icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="24" height="24" rx="5"/><circle cx="10" cy="10" r="1" fill="currentColor"/><circle cx="16" cy="16" r="1" fill="currentColor"/><circle cx="22" cy="22" r="1" fill="currentColor"/></svg></div>
+        <h3>Board games</h3><p>Strategy, social, economic, and word games bring new challenges and good company.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="16" r="3"/><circle cx="25" cy="7" r="3"/><circle cx="25" cy="25" r="3"/><path d="m10 15 12-7M10 17l12 7"/></svg></div>
+        <h3>Networks & security</h3><p>I enjoy hands-on labs where I can see how systems communicate and stay protected.</p>
+      </article>
+      <article class="card">
+        <div class="icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="24" height="20" rx="3"/><path d="m10 13 4 3-4 3m7 0h5"/></svg></div>
+        <h3>Building projects</h3><p>Making useful tools helps me learn by experimenting, improving, and trying again.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="potential">
+    <div class="section-label">03 / My potential</div>
+    <h2>Where I want to go</h2>
+    <div class="goal">
+      <div class="goal-symbol" aria-hidden="true">↗</div>
+      <div><h3>Growing into a cybersecurity professional</h3><p>My goal is to combine technical skills, curiosity, and creative thinking to solve real security challenges and build technology that helps people.</p></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">© Azimbek Arslanbekov · Made with curiosity</div></footer>
+</body>
+</html>

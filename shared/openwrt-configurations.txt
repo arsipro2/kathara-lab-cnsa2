@@ -1,0 +1,2295 @@
+# Executed automatically by shared/firewall-autostart.sh using /bin/ash -e.
+# ============================================================
+# 1. CONFIGURE WAN & DNS
+# ============================================================
+
+# shared/firewall-autostart.sh supplies these from eth1 before any network restart.
+: "${WAN_IPADDR:?Run this file through shared/firewall-autostart.sh; initial WAN address is required}"
+: "${WAN_NETMASK:?Initial WAN netmask is required}"
+: "${WAN_GATEWAY:?Initial WAN gateway is required}"
+: "${WAN_PREFIX:?Initial WAN prefix is required}"
+
+uci set network.wan='interface'
+uci set network.wan.proto='static'
+uci set network.wan.device='eth1'
+uci set network.wan.ipaddr="$WAN_IPADDR"
+uci set network.wan.netmask="$WAN_NETMASK"
+uci set network.wan.gateway="$WAN_GATEWAY"
+#uci set network.wan.dns='8.8.8.8 1.1.1.1'
+uci set network.wan.dns='10.18.10.53'
+
+uci commit network
+#/etc/init.d/network restart
+
+sleep 1
+# Executed automatically by shared/firewall-autostart.sh using /bin/ash -e.
+# ============================================================
+# 1. CONFIGURE WAN & DNS
+# ============================================================
+
+# shared/firewall-autostart.sh supplies these from eth1 before any network restart.
+: "${WAN_IPADDR:?Run this file through shared/firewall-autostart.sh; initial WAN address is required}"
+: "${WAN_NETMASK:?Initial WAN netmask is required}"
+: "${WAN_GATEWAY:?Initial WAN gateway is required}"
+: "${WAN_PREFIX:?Initial WAN prefix is required}"
+
+uci set network.wan='interface'
+uci set network.wan.proto='static'
+uci set network.wan.device='eth1'
+uci set network.wan.ipaddr="$WAN_IPADDR"
+uci set network.wan.netmask="$WAN_NETMASK"
+uci set network.wan.gateway="$WAN_GATEWAY"
+#uci set network.wan.dns='8.8.8.8 1.1.1.1'
+uci set network.wan.dns='10.18.10.53'
+
+uci commit network
+#/etc/init.d/network restart
+
+sleep 1
+
+echo "nameserver 10.18.10.53" > /etc/resolv.conf
+#echo "nameserver 8.8.8.8" > /etc/resolv.conf
+#echo "nameserver 1.1.1.1" >> /etc/resolv.conf
+
+sleep 1
+
+
+# ============================================================
+# 2. ALLOW LuCI ACCESS FROM WAN
+# ============================================================
+
+uci -q delete firewall.allow_luci_wan || true
+
+uci set firewall.allow_luci_wan='rule'
+uci set firewall.allow_luci_wan.name='Allow-LuCI-WAN'
+uci set firewall.allow_luci_wan.src='wan'
+uci set firewall.allow_luci_wan.proto='tcp'
+uci set firewall.allow_luci_wan.dest_port='80'
+uci set firewall.allow_luci_wan.target='ACCEPT'
+
+uci commit firewall
+/etc/init.d/firewall restart
+
+sleep 1
+
+
+# ============================================================
+# 3. REMOVE DEFAULT LAN CONFIGURATION
+# ============================================================
+
+uci -q delete network.lan || true
+
+
+# ============================================================
+# 4. CONFIGURE VLAN 10
+#    Server Network: 10.18.1# Executed automatically by shared/firewall-autostart.sh using /bin/ash -e.
+# ============================================================
+# 1. CONFIGURE WAN & DNS
+# ============================================================
+
+# shared/firewall-autostart.sh supplies these from eth1 before any network restart.
+: "${WAN_IPADDR:?Run this file through shared/firewall-autostart.sh; initial WAN address is required}"
+: "${WAN_NETMASK:?Initial WAN netmask is required}"
+: "${WAN_GATEWAY:?Initial WAN gateway is required}"
+: "${WAN_PREFIX:?Initial WAN prefix is required}"
+
+uci set network.wan='interface'
+uci set network.wan.proto='static'
+uci set network.wan.device='eth1'
+uci set network.wan.ipaddr="$WAN_IPADDR"
+uci set network.wan.netmask="$WAN_NETMASK"
+uci set network.wan.gateway="$WAN_GATEWAY"
+#uci set network.wan.dns='8.8.8.8 1.1.1.1'
+uci set network.wan.dns='10.18.10.53'
+
+uci commit network
+#/etc/init.d/network restart
+
+sleep 1
+
+echo "nameserver 10.18.10.53" > /etc/resolv.conf
+#echo "nameserver 8.8.8.8" > /etc/resolv.conf
+#echo "nameserver 1.1.1.1" >> /etc/resolv.conf
+
+sleep 1
+
+
+# ============================================================
+# 2. ALLOW LuCI ACCESS FROM WAN
+# ============================================================
+
+uci -q delete firewall.allow_luci_wan || true
+
+uci set firewall.allow_luci_wan='rule'
+uci set firewall.allow_luci_wan.name='Allow-LuCI-WAN'
+uci set firewall.allow_luci_wan.src='wan'
+uci set firewall.allow_luci_wan.proto='tcp'
+uci set firewall.allow_luci_wan.dest_port='80'
+uci set firewall.allow_luci_wan.target='ACCEPT'
+
+uci commit firewall
+/etc/init.d/firewall restart
+
+sleep 1
+
+
+# ============================================================
+# 3. REMOVE DEFAULT LAN CONFIGURATION
+# ============================================================
+
+uci -q delete network.lan || true
+
+
+# ============================================================
+# 4. CONFIGURE VLAN 10
+#    Server Network: 10.18.10.0/24
+# ============================================================
+
+uci set network.vlan10='interface'
+uci set network.vlan10.device='eth0.10'
+uci set network.vlan10.proto='static'
+uci set network.vlan10.ipaddr='10.18.10.1'
+uci set network.vlan10.netmask='255.255.255.0'
+
+
+# ============================================================
+# 5. CONFIGURE VLAN 20
+#    User Network: 10.18.20.0/24
+# ============================================================
+
+uci set network.vlan20='interface'
+uci set network.vlan20.device='eth0.20'
+uci set network.vlan20.proto='static'
+uci set network.vlan20.ipaddr='10.18.20.1'
+uci set network.vlan20.netmask='255.255.255.0'
+
+
+# ============================================================
+# 6. CONFIGURE VLAN 30
+#    Kali/Admin Network: 10.18.30.0/24
+# ============================================================
+
+uci set network.vlan30='interface'
+uci set network.vlan30.device='eth0.30'
+uci set network.vlan30.proto='static'
+uci set network.vlan30.ipaddr='10.18.30.1'
+uci set network.vlan30.netmask='255.255.255.0'
+
+
+# ============================================================
+# 6.1. CONFIGURE VLAN 40
+#    NAC Network: 10.18.40.0/24
+# ============================================================
+
+uci set network.vlan40='interface'
+uci set network.vlan40.device='eth0.40'
+uci set network.vlan40.proto='static'
+uci set network.vlan40.ipaddr='10.18.40.1'
+uci set network.vlan40.netmask='255.255.255.0'
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 10
+#    
+# ============================================================
+uci set dhcp.vlan10='dhcp'
+uci set dhcp.vlan10.interface='vlan10'
+uci set dhcp.vlan10.start='100'
+uci set dhcp.vlan10.limit='101'
+uci set dhcp.vlan10.leasetime='12h'
+uci set dhcp.vlan10.ignore='0'
+uci set dhcp.vlan10.dhcpv4='server'
+uci set dhcp.vlan10.force='1'
+uci set dhcp.vlan10.dhcp_option='6,10.18.10.53'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 20
+#    
+# ============================================================
+uci set dhcp.vlan20='dhcp'
+uci set dhcp.vlan20.interface='vlan20'
+uci set dhcp.vlan20.start='100'
+uci set dhcp.vlan20.limit='101'
+uci set dhcp.vlan20.leasetime='12h'
+uci set dhcp.vlan20.ignore='0'
+uci set dhcp.vlan20.dhcpv4='server'
+uci set dhcp.vlan20.force='1'
+uci set dhcp.vlan20.dhcp_option='6,10.18.10.53'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 30
+#    
+# ============================================================
+uci set dhcp.vlan30='dhcp'
+uci set dhcp.vlan30.interface='vlan30'
+uci set dhcp.vlan30.start='100'
+uci set dhcp.vlan30.limit='101'
+uci set dhcp.vlan30.leasetime='12h'
+uci set dhcp.vlan30.ignore='0'
+uci set dhcp.vlan30.dhcpv4='server'
+uci set dhcp.vlan30.force='1'
+uci set dhcp.vlan30.dhcp_option='6,10.18.10.53'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 40
+#    
+# ============================================================
+uci set dhcp.vlan40='dhcp'
+uci set dhcp.vlan40.interface='vlan40'
+uci set dhcp.vlan40.start='100'
+uci set dhcp.vlan40.limit='101'
+uci set dhcp.vlan40.leasetime='12h'
+uci set dhcp.vlan40.ignore='0'
+uci set dhcp.vlan40.dhcpv4='server'
+uci set dhcp.vlan40.force='1'
+uci set dhcp.vlan40.dhcp_option='6,10.18.10.53'
+uci commit dhcp
+
+
+# Apply VLAN network configuration
+
+uci commit network
+#/etc/init.d/network restart
+
+sleep 1
+
+
+# ============================================================
+# 7. CREATE INTERNAL VLAN FIREWALL ZONE
+# ============================================================
+#
+# All three VLANs are placed in the same firewall zone.
+# Forwarding is ACCEPT so inter-VLAN routing is initially
+# permitted for the routing exercise.
+#
+
+uci -q delete firewall.vlans || true
+
+uci set firewall.vlans='zone'
+uci set firewall.vlans.name='vlans'
+
+uci add_list firewall.vlans.network='vlan10'
+uci add_list firewall.vlans.network='vlan20'
+uci add_list firewall.vlans.network='vlan30'
+uci add_list firewall.vlans.network='vlan40'
+
+uci set firewall.vlans.input='ACCEPT'
+uci set firewall.vlans.output='ACCEPT'
+uci set firewall.vlans.forward='ACCEPT'
+
+
+# ============================================================
+# 8. ALLOW VLANs TO ACCESS WAN
+# ============================================================
+#
+# The existing WAN firewall zone provides NAT/MASQUERADE.
+#
+
+uci -q delete firewall.vlans_wan || true
+
+uci set firewall.vlans_wan='forwarding'
+uci set firewall.vlans_wan.src='vlans'
+uci set firewall.vlans_wan.dest='wan'
+
+
+# ============================================================
+# 9. PORT FORWARD FOR USERMACHINE WEBTOP
+# ============================================================
+#
+# OpenWrt WAN TCP 3000
+#          |
+#          | DNAT
+#          v
+# VLAN 20 Usermachine
+# 10.18.20.2:3000
+#
+
+uci -q delete firewall.webtop_forward || true
+
+uci set firewall.webtop_forward='redirect'
+uci set firewall.webtop_forward.name='Webtop-Port-Forward'
+uci set firewall.webtop_forward.src='wan'
+uci set firewall.webtop_forward.src_dport='3000'
+uci set firewall.webtop_forward.dest='vlans'
+uci set firewall.webtop_forward.dest_ip='10.18.20.2'
+uci set firewall.webtop_forward.dest_port='3000'
+uci set firewall.webtop_forward.proto='tcp'
+uci set firewall.webtop_forward.target='DNAT'
+
+
+# ============================================================
+# 10. APPLY FIREWALL CONFIGURATION
+# ============================================================
+# ============================================================
+# WireGuard VPN <-> VLAN Forwarding
+# ============================================================
+
+# Remove previous configuration to avoid duplicates
+uci -q delete firewall.wg || true
+uci -q delete firewall.vlans_to_wg || true
+uci -q delete firewall.wg_to_vlans || true
+
+# Create WireGuard firewall zone
+uci set firewall.wg='zone'
+uci set firewall.wg.name='wg'
+uci add_list firewall.wg.network='wg0'
+
+uci set firewall.wg.input='ACCEPT'
+uci set firewall.wg.output='ACCEPT'
+uci set firewall.wg.forward='ACCEPT'
+uci set firewall.wg.masq='0'
+
+# Allow VLAN -> WireGuard forwarding
+uci set firewall.vlans_to_wg='forwarding'
+uci set firewall.vlans_to_wg.src='vlans'
+uci set firewall.vlans_to_wg.dest='wg'
+
+# Allow WireGuard -> VLAN forwarding
+uci set firewall.wg_to_vlans='forwarding'
+uci set firewall.wg_to_vlans.src='wg'
+uci set firewall.wg_to_vlans.dest='vlans'
+
+
+uci commit firewall
+/etc/init.d/firewall restart
+
+# ============================================================
+# 11. CONFIGURE WIREGUARD VPN
+# ============================================================
+
+echo "Configuring WireGuard VPN..."
+
+WG_CONF="/shared/wireguard-client.conf"
+
+if [ ! -r "$WG_CONF" ]; then
+    echo "ERROR: Missing WireGuard configuration: $WG_CONF"
+    exit 1
+fi
+
+# Extract values from UniFi configuration
+WG_PRIVATE_KEY=$(sed -n 's/^PrivateKey *= *//p' "$WG_CONF" | head -n 1)
+WG_PUBLIC_KEY=$(sed -n 's/^PublicKey *= *//p' "$WG_CONF" | head -n 1)
+#WG_PRESHARED_KEY=$(sed -n 's/^PresharedKey *= *//p' "$WG_CONF" | head -n 1)
+
+# Validate required keys
+[ -n "$WG_PRIVATE_KEY" ] || exit 1
+[ -n "$WG_PUBLIC_KEY" ] || exit 1
+
+# Remove previous WireGuard configuration
+ifdown wg0 2>/dev/null || true
+uci -q delete network.wg0 || true
+uci -q delete network.unifi || true
+
+# Configure WireGuard interface
+uci set network.wg0='interface'
+uci set network.wg0.proto='wireguard'
+uci set network.wg0.private_key="$WG_PRIVATE_KEY"
+uci add_list network.wg0.addresses='172.30.0.19/32'
+
+# Configure UniFi peer
+uci set network.unifi='wireguard_wg0'
+uci set network.unifi.public_key="$WG_PUBLIC_KEY"
+uci set network.unifi.endpoint_host='192.168.232.252'
+uci set network.unifi.endpoint_port='51820'
+uci set network.unifi.persistent_keepalive='25'
+
+#if [ -n "$WG_PRESHARED_KEY" ]; then
+#    uci set network.unifi.preshared_key="$WG_PRESHARED_KEY"
+#fi
+
+
+# Split-tunnel routing to Students 1-33 and Teacher 34
+#uci -q delete network.unifi.allowed_ips
+
+uci add_list network.unifi.allowed_ips='10.1.0.0/16'
+uci add_list network.unifi.allowed_ips='10.2.0.0/16'
+uci add_list network.unifi.allowed_ips='10.3.0.0/16'
+uci add_list network.unifi.allowed_ips='10.4.0.0/16'
+uci add_list network.unifi.allowed_ips='10.5.0.0/16'
+uci add_list network.unifi.allowed_ips='10.6.0.0/16'
+uci add_list network.unifi.allowed_ips='10.7.0.0/16'
+uci add_list network.unifi.allowed_ips='10.8.0.0/16'
+uci add_list network.unifi.allowed_ips='10.9.0.0/16'
+uci add_list network.unifi.allowed_ips='10.10.0.0/16'
+uci add_list network.unifi.allowed_ips='10.11.0.0/16'
+uci add_list network.unifi.allowed_ips='10.12.0.0/16'
+uci add_list network.unifi.allowed_ips='10.13.0.0/16'
+uci add_list network.unifi.allowed_ips='10.14.0.0/16'
+uci add_list network.unifi.allowed_ips='10.15.0.0/16'
+uci add_list network.unifi.allowed_ips='10.16.0.0/16'
+uci add_list network.unifi.allowed_ips='10.17.0.0/16'
+uci add_list network.unifi.allowed_ips='10.19.0.0/16'
+uci add_list network.unifi.allowed_ips='10.20.0.0/16'
+uci add_list network.unifi.allowed_ips='10.21.0.0/16'
+uci add_list network.unifi.allowed_ips='10.22.0.0/16'
+uci add_list network.unifi.allowed_ips='10.23.0.0/16'
+uci add_list network.unifi.allowed_ips='10.24.0.0/16'
+uci add_list network.unifi.allowed_ips='10.25.0.0/16'
+uci add_list network.unifi.allowed_ips='10.26.0.0/16'
+uci add_list network.unifi.allowed_ips='10.27.0.0/16'
+uci add_list network.unifi.allowed_ips='10.28.0.0/16'
+uci add_list network.unifi.allowed_ips='10.29.0.0/16'
+uci add_list network.unifi.allowed_ips='10.30.0.0/16'
+uci add_list network.unifi.allowed_ips='10.31.0.0/16'
+uci add_list network.unifi.allowed_ips='10.32.0.0/16'
+uci add_list network.unifi.allowed_ips='10.33.0.0/16'
+
+# Local VLAN networks
+#uci add_list network.unifi.allowed_ips='10.18.10.0/24'
+#uci add_list network.unifi.allowed_ips='10.18.20.0/24'
+#uci add_list network.unifi.allowed_ips='10.18.30.0/24'
+
+# Teacher's Kathara laboratory
+uci add_list network.unifi.allowed_ips='10.34.0.0/16'
+
+# All WireGuard tunnel addresses
+uci add_list network.unifi.allowed_ips='172.30.0.0/24'
+
+# Enable automatic routes for AllowedIPs
+uci set network.unifi.route_allowed_ips='1'
+
+
+# Executed automatically by shared/firewall-autostart.sh using /bin/ash -e.
+# ============================================================
+# 1. CONFIGURE WAN & DNS
+# ============================================================
+
+# shared/firewall-autostart.sh supplies these from eth1 before any network restart.
+: "${WAN_IPADDR:?Run this file through shared/firewall-autostart.sh; initial WAN address is required}"
+: "${WAN_NETMASK:?Initial WAN netmask is required}"
+: "${WAN_GATEWAY:?Initial WAN gateway is required}"
+: "${WAN_PREFIX:?Initial WAN prefix is required}"
+
+uci set network.wan='interface'
+uci set network.wan.proto='static'
+uci set network.wan.device='eth1'
+uci set network.wan.ipaddr="$WAN_IPADDR"
+uci set network.wan.netmask="$WAN_NETMASK"
+uci set network.wan.gateway="$WAN_GATEWAY"
+#uci set network.wan.dns='8.8.8.8 1.1.1.1'
+uci set network.wan.dns='10.18.10.53'
+
+uci commit network
+#/etc/init.d/network restart
+
+sleep 1
+
+echo "nameserver 10.18.10.53" > /etc/resolv.conf
+#echo "nameserver 8.8.8.8" > /etc/resolv.conf
+#echo "nameserver 1.1.1.1" >> /etc/resolv.conf
+
+sleep 1
+
+
+# ============================================================
+# 2. ALLOW LuCI ACCESS FROM WAN
+# ============================================================
+
+uci -q delete firewall.allow_luci_wan || true
+
+uci set firewall.allow_luci_wan='rule'
+uci set firewall.allow_luci_wan.name='Allow-LuCI-WAN'
+uci set firewall.allow_luci_wan.src='wan'
+uci set firewall.allow_luci_wan.proto='tcp'
+uci set firewall.allow_luci_wan.dest_port='80'
+uci set firewall.allow_luci_wan.target='ACCEPT'
+
+uci commit firewall
+/etc/init.d/firewall restart
+
+sleep 1
+
+
+# ============================================================
+# 3. REMOVE DEFAULT LAN CONFIGURATION
+# ============================================================
+
+uci -q delete network.lan || true
+
+
+# ============================================================
+# 4. CONFIGURE VLAN 10
+#    Server Network: 10.18.10.0/24
+# ============================================================
+
+uci set network.vlan10='interface'
+uci set network.vlan10.device='eth0.10'
+uci set network.vlan10.proto='static'
+uci set network.vlan10.ipaddr='10.18.10.1'
+uci set network.vlan10.netmask='255.255.255.0'
+
+
+# ============================================================
+# 5. CONFIGURE VLAN 20
+#    User Network: 10.18.20.0/24
+# ============================================================
+
+uci set network.vlan20='interface'
+uci set network.vlan20.device='eth0.20'
+uci set network.vlan20.proto='static'
+uci set network.vlan20.ipaddr='10.18.20.1'
+uci set network.vlan20.netmask='255.255.255.0'
+
+
+# ============================================================
+# 6. CONFIGURE VLAN 30
+#    Kali/Admin Network: 10.18.30.0/24
+# ============================================================
+
+uci set network.vlan30='interface'
+uci set network.vlan30.device='eth0.30'
+uci set network.vlan30.proto='static'
+uci set network.vlan30.ipaddr='10.18.30.1'
+uci set network.vlan30.netmask='255.255.255.0'
+
+
+# ============================================================
+# 6.1. CONFIGURE VLAN 40
+#    NAC Network: 10.18.40.0/24
+# ============================================================
+
+uci set network.vlan40='interface'
+uci set network.vlan40.device='eth0.40'
+uci set network.vlan40.proto='static'
+uci set network.vlan40.ipaddr='10.18.40.1'
+uci set network.vlan40.netmask='255.255.255.0'
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 10
+#    
+# ============================================================
+uci set dhcp.vlan10='dhcp'
+uci set dhcp.vlan10.interface='vlan10'
+uci set dhcp.vlan10.start='100'
+uci set dhcp.vlan10.limit='101'
+uci set dhcp.vlan10.leasetime='12h'
+uci set dhcp.vlan10.ignore='0'
+uci set dhcp.vlan10.dhcpv4='server'
+uci set dhcp.vlan10.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 20
+#    
+# ============================================================
+uci set dhcp.vlan20='dhcp'
+uci set dhcp.vlan20.interface='vlan20'
+uci set dhcp.vlan20.start='100'
+uci set dhcp.vlan20.limit='101'
+uci set dhcp.vlan20.leasetime='12h'
+uci set dhcp.vlan20.ignore='0'
+uci set dhcp.vlan20.dhcpv4='server'
+uci set dhcp.vlan20.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 30
+#    
+# ============================================================
+uci set dhcp.vlan30='dhcp'
+uci set dhcp.vlan30.interface='vlan30'
+uci set dhcp.vlan30.start='100'
+uci set dhcp.vlan30.limit='101'
+uci set dhcp.vlan30.leasetime='12h'
+uci set dhcp.vlan30.ignore='0'
+uci set dhcp.vlan30.dhcpv4='server'
+uci set dhcp.vlan30.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 40
+#    
+# ============================================================
+uci set dhcp.vlan40='dhcp'
+uci set dhcp.vlan40.interface='vlan40'
+uci set dhcp.vlan40.start='100'
+uci set dhcp.vlan40.limit='101'
+uci set dhcp.vlan40.leasetime='12h'
+uci set dhcp.vlan40.ignore='0'
+uci set dhcp.vlan40.dhcpv4='server'
+uci set dhcp.vlan40.force='1'
+uci commit dhcp
+
+
+# Apply VLAN network configuration
+
+uci commit network
+#/etc/init.d/network restart
+
+sleep 1
+
+
+# ============================================================
+# 7. CREATE INTERNAL VLAN FIREWALL ZONE
+# ============================================================
+#
+# All three VLANs are placed in the same firewall zone.
+# Forwarding is ACCEPT so inter-VLAN routing is initially
+# permitted for the routing exercise.
+#
+
+uci -q delete firewall.vlans || true
+
+uci set firewall.vlans='zone'
+uci set firewall.vlans.name='vlans'
+
+uci add_list firewall.vlans.network='vlan10'
+uci add_list firewall.vlans.network='vlan20'
+uci add_list firewall.vlans.network='vlan30'
+uci add_list firewall.vlans.network='vlan40'
+
+uci set firewall.vlans.input='ACCEPT'
+uci set firewall.vlans.output='ACCEPT'
+uci set firewall.vlans.forward='ACCEPT'
+
+
+# ============================================================
+# 8. ALLOW VLANs TO ACCESS WAN
+# ============================================================
+#
+# The existing WAN firewall zone provides NAT/MASQUERADE.
+#
+
+uci -q delete firewall.vlans_wan || true
+
+uci set firewall.vlans_wan='forwarding'
+uci set firewall.vlans_wan.src='vlans'
+uci set firewall.vlans_wan.dest='wan'
+
+
+# ============================================================
+# 9. PORT FORWARD FOR USERMACHINE WEBTOP
+# ============================================================
+#
+# OpenWrt WAN TCP 3000
+#          |
+#          | DNAT
+#          v
+# VLAN 20 Usermachine
+# 10.18.20.2:3000
+#
+
+uci -q delete firewall.webtop_forward || true
+
+uci set firewall.webtop_forward='redirect'
+uci set firewall.webtop_forward.name='Webtop-Port-Forward'
+uci set firewall.webtop_forward.src='wan'
+uci set firewall.webtop_forward.src_dport='3000'
+uci set firewall.webtop_forward.dest='vlans'
+uci set firewall.webtop_forward.dest_ip='10.18.20.2'
+uci set firewall.webtop_forward.dest_port='3000'
+uci set firewall.webtop_forward.proto='tcp'
+uci set firewall.webtop_forward.target='DNAT'
+
+
+# ============================================================
+# 10. APPLY FIREWALL CONFIGURATION
+# ============================================================
+# ============================================================
+# WireGuard VPN <-> VLAN Forwarding
+# ============================================================
+
+# Remove previous configuration to avoid duplicates
+uci -q delete firewall.wg || true
+uci -q delete firewall.vlans_to_wg || true
+uci -q delete firewall.wg_to_vlans || true
+
+# Create WireGuard firewall zone
+uci set firewall.wg='zone'
+uci set firewall.wg.name='wg'
+uci add_list firewall.wg.network='wg0'
+
+uci set firewall.wg.input='ACCEPT'
+uci set firewall.wg.output='ACCEPT'
+uci set firewall.wg.forward='ACCEPT'
+uci set firewall.wg.masq='0'
+
+# Allow VLAN -> WireGuard forwarding
+uci set firewall.vlans_to_wg='forwarding'
+uci set firewall.vlans_to_wg.src='vlans'
+uci set firewall.vlans_to_wg.dest='wg'
+
+# Allow WireGuard -> VLAN forwarding
+uci set firewall.wg_to_vlans='forwarding'
+uci set firewall.wg_to_vlans.src='wg'
+uci set firewall.wg_to_vlans.dest='vlans'
+
+
+uci commit firewall
+/etc/init.d/firewall restart
+
+# ============================================================
+# 11. CONFIGURE WIREGUARD VPN
+# ============================================================
+
+echo "Configuring WireGuard VPN..."
+
+WG_CONF="/shared/wireguard-client.conf"
+
+if [ ! -r "$WG_CONF" ]; then
+    echo "ERROR: Missing WireGuard configuration: $WG_CONF"
+    exit 1
+fi
+
+# Extract values from UniFi configuration
+WG_PRIVATE_KEY=$(sed -n 's/^PrivateKey *= *//p' "$WG_CONF" | head -n 1)
+WG_PUBLIC_KEY=$(sed -n 's/^PublicKey *= *//p' "$WG_CONF" | head -n 1)
+#WG_PRESHARED_KEY=$(sed -n 's/^PresharedKey *= *//p' "$WG_CONF" | head -n 1)
+
+# Validate required keys
+[ -n "$WG_PRIVATE_KEY" ] || exit 1
+[ -n "$WG_PUBLIC_KEY" ] || exit 1
+
+# Remove previous WireGuard configuration
+ifdown wg0 2>/dev/null || true
+uci -q delete network.wg0 || true
+uci -q delete network.unifi || true
+
+# Configure WireGuard interface
+uci set network.wg0='interface'
+uci set network.wg0.proto='wireguard'
+uci set network.wg0.private_key="$WG_PRIVATE_KEY"
+uci add_list network.wg0.addresses='172.30.0.19/32'
+
+# Configure UniFi peer
+uci set network.unifi='wireguard_wg0'
+uci set network.unifi.public_key="$WG_PUBLIC_KEY"
+uci set network.unifi.endpoint_host='192.168.232.252'
+uci set network.unifi.endpoint_port='51820'
+uci set network.unifi.persistent_keepalive='25'
+
+#if [ -n "$WG_PRESHARED_KEY" ]; then
+#    uci set network.unifi.preshared_key="$WG_PRESHARED_KEY"
+#fi
+
+
+# Split-tunnel routing to Students 1-33 and Teacher 34
+#uci -q delete network.unifi.allowed_ips
+
+uci add_list network.unifi.allowed_ips='10.1.0.0/16'
+uci add_list network.unifi.allowed_ips='10.2.0.0/16'
+uci add_list network.unifi.allowed_ips='10.3.0.0/16'
+uci add_list network.unifi.allowed_ips='10.4.0.0/16'
+uci add_list network.unifi.allowed_ips='10.5.0.0/16'
+uci add_list network.unifi.allowed_ips='10.6.0.0/16'
+uci add_list network.unifi.allowed_ips='10.7.0.0/16'
+uci add_list network.unifi.allowed_ips='10.8.0.0/16'
+uci add_list network.unifi.allowed_ips='10.9.0.0/16'
+uci add_list network.unifi.allowed_ips='10.10.0.0/16'
+uci add_list network.unifi.allowed_ips='10.11.0.0/16'
+uci add_list network.unifi.allowed_ips='10.12.0.0/16'
+uci add_list network.unifi.allowed_ips='10.13.0.0/16'
+uci add_list network.unifi.allowed_ips='10.14.0.0/16'
+uci add_list network.unifi.allowed_ips='10.15.0.0/16'
+uci add_list network.unifi.allowed_ips='10.16.0.0/16'
+uci add_list network.unifi.allowed_ips='10.17.0.0/16'
+uci add_list network.unifi.allowed_ips='10.19.0.0/16'
+uci add_list network.unifi.allowed_ips='10.20.0.0/16'
+uci add_list network.unifi.allowed_ips='10.21.0.0/16'
+uci add_list network.unifi.allowed_ips='10.22.0.0/16'
+uci add_list network.unifi.allowed_ips='10.23.0.0/16'
+uci add_list network.unifi.allowed_ips='10.24.0.0/16'
+uci add_list network.unifi.allowed_ips='10.25.0.0/16'
+uci add_list network.unifi.allowed_ips='10.26.0.0/16'
+uci add_list network.unifi.allowed_ips='10.27.0.0/16'
+uci add_list network.unifi.allowed_ips='10.28.0.0/16'
+uci add_list network.unifi.allowed_ips='10.29.0.0/16'
+uci add_list network.unifi.allowed_ips='10.30.0.0/16'
+uci add_list network.unifi.allowed_ips='10.31.0.0/16'
+uci add_list network.unifi.allowed_ips='10.32.0.0/16'
+uci add_list network.unifi.allowed_ips='10.33.0.0/16'
+
+# Local VLAN networks
+#uci add_list network.unifi.allowed_ips='10.18.10.0/24'
+#uci add_list network.unifi.allowed_ips='10.18.20.0/24'
+#uci add_list network.unifi.allowed_ips='10.18.30.0/24'
+
+# Teacher's Kathara laboratory
+uci add_list network.unifi.allowed_ips='10.34.0.0/16'
+
+# All WireGuard tunnel addresses
+uci add_list network.unifi.allowed_ips='172.30.0.0/24'
+# Executed automatically by shared/firewall-autostart.sh using /bin/ash -e.
+# ============================================================
+# 1. CONFIGURE WAN & DNS
+# ============================================================
+
+# shared/firewall-autostart.sh supplies these from eth1 before any network restart.
+: "${WAN_IPADDR:?Run this file through shared/firewall-autostart.sh; initial WAN address is required}"
+: "${WAN_NETMASK:?Initial WAN netmask is required}"
+: "${WAN_GATEWAY:?Initial WAN gateway is required}"
+: "${WAN_PREFIX:?Initial WAN prefix is required}"
+
+uci set network.wan='interface'
+uci set network.wan.proto='static'
+uci set network.wan.device='eth1'
+uci set network.wan.ipaddr="$WAN_IPADDR"
+uci set network.wan.netmask="$WAN_NETMASK"
+uci set network.wan.gateway="$WAN_GATEWAY"
+#uci set network.wan.dns='8.8.8.8 1.1.1.1'
+uci set network.wan.dns='10.18.10.53'
+
+uci commit network
+#/etc/init.d/network restart
+
+sleep 1
+
+echo "nameserver 10.18.10.53" > /etc/resolv.conf
+#echo "nameserver 8.8.8.8" > /etc/resolv.conf
+#echo "nameserver 1.1.1.1" >> /etc/resolv.conf
+
+sleep 1
+
+
+# ============================================================
+# 2. ALLOW LuCI ACCESS FROM WAN
+# ============================================================
+
+uci -q delete firewall.allow_luci_wan || true
+
+uci set firewall.allow_luci_wan='rule'
+uci set firewall.allow_luci_wan.name='Allow-LuCI-WAN'
+uci set firewall.allow_luci_wan.src='wan'
+uci set firewall.allow_luci_wan.proto='tcp'
+uci set firewall.allow_luci_wan.dest_port='80'
+uci set firewall.allow_luci_wan.target='ACCEPT'
+
+uci commit firewall
+/etc/init.d/firewall restart
+
+sleep 1
+
+
+# ============================================================
+# 3. REMOVE DEFAULT LAN CONFIGURATION
+# ============================================================
+
+uci -q delete network.lan || true
+
+
+# ============================================================
+# 4. CONFIGURE VLAN 10
+#    Server Network: 10.18.10.0/24
+# ============================================================
+
+uci set network.vlan10='interface'
+uci set network.vlan10.device='eth0.10'
+uci set network.vlan10.proto='static'
+uci set network.vlan10.ipaddr='10.18.10.1'
+uci set network.vlan10.netmask='255.255.255.0'
+
+
+# ============================================================
+# 5. CONFIGURE VLAN 20
+#    User Network: 10.18.20.0/24
+# ============================================================
+
+uci set network.vlan20='interface'
+uci set network.vlan20.device='eth0.20'
+uci set network.vlan20.proto='static'
+uci set network.vlan20.ipaddr='10.18.20.1'
+uci set network.vlan20.netmask='255.255.255.0'
+
+
+# ============================================================
+# 6. CONFIGURE VLAN 30
+#    Kali/Admin Network: 10.18.30.0/24
+# ============================================================
+
+uci set network.vlan30='interface'
+uci set network.vlan30.device='eth0.30'
+uci set network.vlan30.proto='static'
+uci set network.vlan30.ipaddr='10.18.30.1'
+uci set network.vlan30.netmask='255.255.255.0'
+
+
+# ============================================================
+# 6.1. CONFIGURE VLAN 40
+#    NAC Network: 10.18.40.0/24
+# ============================================================
+
+uci set network.vlan40='interface'
+uci set network.vlan40.device='eth0.40'
+uci set network.vlan40.proto='static'
+uci set network.vlan40.ipaddr='10.18.40.1'
+uci set network.vlan40.netmask='255.255.255.0'
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 10
+#    
+# ============================================================
+uci set dhcp.vlan10='dhcp'
+uci set dhcp.vlan10.interface='vlan10'
+uci set dhcp.vlan10.start='100'
+uci set dhcp.vlan10.limit='101'
+uci set dhcp.vlan10.leasetime='12h'
+uci set dhcp.vlan10.ignore='0'
+uci set dhcp.vlan10.dhcpv4='server'
+uci set dhcp.vlan10.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 20
+#    
+# ============================================================
+uci set dhcp.vlan20='dhcp'
+uci set dhcp.vlan20.interface='vlan20'
+uci set dhcp.vlan20.start='100'
+uci set dhcp.vlan20.limit='101'
+uci set dhcp.vlan20.leasetime='12h'
+uci set dhcp.vlan20.ignore='0'
+uci set dhcp.vlan20.dhcpv4='server'
+uci set dhcp.vlan20.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 30
+#    
+# ============================================================
+uci set dhcp.vlan30='dhcp'
+uci set dhcp.vlan30.interface='vlan30'
+uci set dhcp.vlan30.start='100'
+uci set dhcp.vlan30.limit='101'
+uci set dhcp.vlan30.leasetime='12h'
+uci set dhcp.vlan30.ignore='0'
+uci set dhcp.vlan30.dhcpv4='server'
+uci set dhcp.vlan30.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 40
+#    
+# ============================================================
+uci set dhcp.vlan40='dhcp'
+uci set dhcp.vlan40.interface='vlan40'
+uci set dhcp.vlan40.start='100'
+uci set dhcp.vlan40.limit='101'
+uci set dhcp.vlan40.leasetime='12h'
+uci set dhcp.vlan40.ignore='0'
+uci set dhcp.vlan40.dhcpv4='server'
+uci set dhcp.vlan40.force='1'
+uci commit dhcp
+
+
+# Apply VLAN network configuration
+
+uci commit network
+#/etc/init.d/network restart
+
+sleep 1
+
+
+# ============================================================
+# 7. CREATE INTERNAL VLAN FIREWALL ZONE
+# ============================================================
+#
+# All three VLANs are placed in the same firewall zone.
+# Forwarding is ACCEPT so inter-VLAN routing is initially
+# permitted for the routing exercise.
+#
+
+uci -q delete firewall.vlans || true
+
+uci set firewall.vlans='zone'
+uci set firewall.vlans.name='vlans'
+
+uci add_list firewall.vlans.network='vlan10'
+uci add_list firewall.vlans.network='vlan20'
+uci add_list firewall.vlans.network='vlan30'
+uci add_list firewall.vlans.network='vlan40'
+
+uci set firewall.vlans.input='ACCEPT'
+uci set firewall.vlans.output='ACCEPT'
+uci set firewall.vlans.forward='ACCEPT'
+
+
+# ============================================================
+# 8. ALLOW VLANs TO ACCESS WAN
+# ============================================================
+#
+# The existing WAN firewall zone provides NAT/MASQUERADE.
+#
+
+uci -q delete firewall.vlans_wan || true
+
+uci set firewall.vlans_wan='forwarding'
+uci set firewall.vlans_wan.src='vlans'
+uci set firewall.vlans_wan.dest='wan'
+
+
+# ============================================================
+# 9. PORT FORWARD FOR USERMACHINE WEBTOP
+# ============================================================
+#
+# OpenWrt WAN TCP 3000
+#          |
+#          | DNAT
+#          v
+# VLAN 20 Usermachine
+# 10.18.20.2:3000
+#
+
+uci -q delete firewall.webtop_forward || true
+
+uci set firewall.webtop_forward='redirect'
+uci set firewall.webtop_forward.name='Webtop-Port-Forward'
+uci set firewall.webtop_forward.src='wan'
+uci set firewall.webtop_forward.src_dport='3000'
+uci set firewall.webtop_forward.dest='vlans'
+uci set firewall.webtop_forward.dest_ip='10.18.20.2'
+uci set firewall.webtop_forward.dest_port='3000'
+uci set firewall.webtop_forward.proto='tcp'
+uci set firewall.webtop_forward.target='DNAT'
+
+
+# ============================================================
+# 10. APPLY FIREWALL CONFIGURATION
+# ============================================================
+# ============================================================
+# WireGuard VPN <-> VLAN Forwarding
+# ============================================================
+
+# Remove previous configuration to avoid duplicates
+uci -q delete firewall.wg || true
+uci -q delete firewall.vlans_to_wg || true
+uci -q delete firewall.wg_to_vlans || true
+
+# Create WireGuard firewall zone
+uci set firewall.wg='zone'
+uci set firewall.wg.name='wg'
+uci add_list firewall.wg.network='wg0'
+
+uci set firewall.wg.input='ACCEPT'
+uci set firewall.wg.output='ACCEPT'
+uci set firewall.wg.forward='ACCEPT'
+uci set firewall.wg.masq='0'
+
+# Allow VLAN -> WireGuard forwarding
+uci set firewall.vlans_to_wg='forwarding'
+uci set firewall.vlans_to_wg.src='vlans'
+uci set firewall.vlans_to_wg.dest='wg'
+
+# Allow WireGuard -> VLAN forwarding
+uci set firewall.wg_to_vlans='forwarding'
+uci set firewall.wg_to_vlans.src='wg'
+uci set firewall.wg_to_vlans.dest='vlans'
+
+
+uci commit firewall
+/etc/init.d/firewall restart
+
+# ============================================================
+# 11. CONFIGURE WIREGUARD VPN
+# ============================================================
+
+echo "Configuring WireGuard VPN..."
+
+WG_CONF="/shared/wireguard-client.conf"
+
+if [ ! -r "$WG_CONF" ]; then
+    echo "ERROR: Missing WireGuard configuration: $WG_CONF"
+    exit 1
+fi
+
+# Extract values from UniFi configuration
+WG_PRIVATE_KEY=$(sed -n 's/^PrivateKey *= *//p' "$WG_CONF" | head -n 1)
+WG_PUBLIC_KEY=$(sed -n 's/^PublicKey *= *//p' "$WG_CONF" | head -n 1)
+#WG_PRESHARED_KEY=$(sed -n 's/^PresharedKey *= *//p' "$WG_CONF" | head -n 1)
+
+# Validate required keys
+[ -n "$WG_PRIVATE_KEY" ] || exit 1
+[ -n "$WG_PUBLIC_KEY" ] || exit 1
+
+# Remove previous WireGuard configuration
+ifdown wg0 2>/dev/null || true
+uci -q delete network.wg0 || true
+uci -q delete network.unifi || true
+
+# Configure WireGuard interface
+uci set network.wg0='interface'
+uci set network.wg0.proto='wireguard'
+uci set network.wg0.private_key="$WG_PRIVATE_KEY"
+uci add_list network.wg0.addresses='172.30.0.19/32'
+
+# Configure UniFi peer
+uci set network.unifi='wireguard_wg0'
+uci set network.unifi.public_key="$WG_PUBLIC_KEY"
+uci set network.unifi.endpoint_host='192.168.232.252'
+uci set network.unifi.endpoint_port='51820'
+uci set network.unifi.persistent_keepalive='25'
+
+#if [ -n "$WG_PRESHARED_KEY" ]; then
+#    uci set network.unifi.preshared_key="$WG_PRESHARED_KEY"
+#fi
+
+
+# Split-tunnel routing to Students 1-33 and Teacher 34
+#uci -q delete network.unifi.allowed_ips
+
+uci add_list network.unifi.allowed_ips='10.1.0.0/16'
+uci add_list network.unifi.allowed_ips='10.2.0.0/16'
+uci add_list network.unifi.allowed_ips='10.3.0.0/16'
+uci add_list network.unifi.allowed_ips='10.4.0.0/16'
+uci add_list network.unifi.allowed_ips='10.5.0.0/16'
+uci add_list network.unifi.allowed_ips='10.6.0.0/16'
+uci add_list network.unifi.allowed_ips='10.7.0.0/16'
+uci add_list network.unifi.allowed_ips='10.8.0.0/16'
+uci add_list network.unifi.allowed_ips='10.9.0.0/16'
+uci add_list network.unifi.allowed_ips='10.10.0.0/16'
+uci add_list network.unifi.allowed_ips='10.11.0.0/16'
+uci add_list network.unifi.allowed_ips='10.12.0.0/16'
+uci add_list network.unifi.allowed_ips='10.13.0.0/16'
+uci add_list network.unifi.allowed_ips='10.14.0.0/16'
+uci add_list network.unifi.allowed_ips='10.15.0.0/16'
+uci add_list network.unifi.allowed_ips='10.16.0.0/16'
+uci add_list network.unifi.allowed_ips='10.17.0.0/16'
+uci add_list network.unifi.allowed_ips='10.19.0.0/16'
+uci add_list network.unifi.allowed_ips='10.20.0.0/16'
+uci add_list network.unifi.allowed_ips='10.21.0.0/16'
+uci add_list network.unifi.allowed_ips='10.22.0.0/16'
+uci add_list network.unifi.allowed_ips='10.23.0.0/16'
+uci add_list network.unifi.allowed_ips='10.24.0.0/16'
+uci add_list network.unifi.allowed_ips='10.25.0.0/16'
+uci add_list network.unifi.allowed_ips='10.26.0.0/16'
+uci add_list network.unifi.allowed_ips='10.27.0.0/16'
+uci add_list network.unifi.allowed_ips='10.28.0.0/16'
+uci add_list network.unifi.allowed_ips='10.29.0.0/16'
+uci add_list network.unifi.allowed_ips='10.30.0.0/16'
+uci add_list network.unifi.allowed_ips='10.31.0.0/16'
+uci add_list network.unifi.allowed_ips='10.32.0.0/16'
+uci add_list network.unifi.allowed_ips='10.33.0.0/16'
+
+# Local VLAN networks
+#uci add_list network.unifi.allowed_ips='10.18.10.0/24'
+#uci add_list network.unifi.allowed_ips='10.18.20.0/24'
+#uci add_list network.unifi.allowed_ips='10.18.30.0/24'
+
+# Teacher's Kathara laboratory
+uci add_list network.unifi.allowed_ips='10.34.0.0/16'
+
+# All WireGuard tunnel addresses
+uci add_list network.unifi.allowed_ips='172.30.0.0/24'
+
+# Enable automatic routes for AllowedIPs
+uci set network.unifi.route_allowed_ips='1'
+
+
+
+uci set network.wg0.listen_port='51823'
+# Save and activate
+uci commit network
+
+/etc/init.d/network restart
+sleep 3
+
+# Apply DHCP configuration after VLAN interfaces are ready
+/etc/init.d/dnsmasq restart
+sleep 2
+
+# Enable automatic routes for AllowedIPs
+uci set network.unifi.route_allowed_ips='1'
+
+
+
+uci set network.wg0.listen_port='51823'
+# Save and activate
+uci commit network
+
+/etc/init.d/network restart
+sleep 3
+
+# Apply DHCP configuration after VLAN interfaces are ready
+/etc/init.d/dnsmasq restart
+sleep 2
+
+uci set network.wg0.listen_port='51823'
+# Save and activate
+uci commit network
+
+/etc/init.d/network restart
+sleep 3
+
+# Apply DHCP configuration after VLAN interfaces are ready
+/etc/init.d/dnsmasq restart
+sleep 2
+0.0/24
+# ============================================================
+
+uci set network.vlan10='interface'
+uci set network.vlan10.device='eth0.10'
+uci set network.vlan10.proto='static'
+uci set network.vlan10.ipaddr='10.18.10.1'
+uci set network.vlan10.netmask='255.255.255.0'
+
+
+# ============================================================
+# 5. CONFIGURE VLAN 20
+#    User Network: 10.18.20.0/24
+# ============================================================
+
+uci set network.vlan20='interface'
+uci set network.vlan20.device='eth0.20'
+uci set network.vlan20.proto='static'
+uci set network.vlan20.ipaddr='10.18.20.1'
+uci set network.vlan20.netmask='255.255.255.0'
+
+
+# ============================================================
+# 6. CONFIGURE VLAN 30
+#    Kali/Admin Network: 10.18.30.0/24
+# ============================================================
+
+uci set network.vlan30='interface'
+uci set network.vlan30.device='eth0.30'
+uci set network.vlan30.proto='static'
+uci set network.vlan30.ipaddr='10.18.30.1'
+uci set network.vlan30.netmask='255.255.255.0'
+
+
+# ============================================================
+# 6.1. CONFIGURE VLAN 40
+#    NAC Network: 10.18.40.0/24
+# ============================================================
+
+uci set network.vlan40='interface'
+uci set network.vlan40.device='eth0.40'
+uci set network.vlan40.proto='static'
+uci set network.vlan40.ipaddr='10.18.40.1'
+uci set network.vlan40.netmask='255.255.255.0'
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 10
+#    
+# ============================================================
+uci set dhcp.vlan10='dhcp'
+uci set dhcp.vlan10.interface='vlan10'
+uci set dhcp.vlan10.start='100'
+uci set dhcp.vlan10.limit='101'
+uci set dhcp.vlan10.leasetime='12h'
+uci set dhcp.vlan10.ignore='0'
+uci set dhcp.vlan10.dhcpv4='server'
+uci set dhcp.vlan10.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 20
+#    
+# ============================================================
+uci set dhcp.vlan20='dhcp'
+uci set dhcp.vlan20.interface='vlan20'
+uci set dhcp.vlan20.start='100'
+uci set dhcp.vlan20.limit='101'
+uci set dhcp.vlan20.leasetime='12h'
+uci set dhcp.vlan20.ignore='0'
+uci set dhcp.vlan20.dhcpv4='server'
+uci set dhcp.vlan20.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 30
+#    
+# ============================================================
+uci set dhcp.vlan30='dhcp'
+uci set dhcp.vlan30.interface='vlan30'
+uci set dhcp.vlan30.start='100'
+uci set dhcp.vlan30.limit='101'
+uci set dhcp.vlan30.leasetime='12h'
+uci set dhcp.vlan30.ignore='0'
+uci set dhcp.vlan30.dhcpv4='server'
+uci set dhcp.vlan30.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 40
+#    
+# ============================================================
+uci set dhcp.vlan40='dhcp'
+uci set dhcp.vlan40.interface='vlan40'
+uci set dhcp.vlan40.start='100'
+uci set dhcp.vlan40.limit='101'
+uci set dhcp.vlan40.leasetime='12h'
+uci set dhcp.vlan40.ignore='0'
+uci set dhcp.vlan40.dhcpv4='server'
+uci set dhcp.vlan40.force='1'
+uci commit dhcp
+
+
+# Apply VLAN network configuration
+
+uci commit network
+#/etc/init.d/network restart
+
+sleep 1
+
+
+# ============================================================
+# 7. CREATE INTERNAL VLAN FIREWALL ZONE
+# ============================================================
+#
+# All three VLANs are placed in the same firewall zone.
+# Forwarding is ACCEPT so inter-VLAN routing is initially
+# permitted for the routing exercise.
+#
+
+uci -q delete firewall.vlans || true
+
+uci set firewall.vlans='zone'
+uci set firewall.vlans.name='vlans'
+
+uci add_list firewall.vlans.network='vlan10'
+uci add_list firewall.vlans.network='vlan20'
+uci add_list firewall.vlans.network='vlan30'
+uci add_list firewall.vlans.network='vlan40'
+
+uci set firewall.vlans.input='ACCEPT'
+uci set firewall.vlans.output='ACCEPT'
+uci set firewall.vlans.forward='ACCEPT'
+
+
+# ============================================================
+# 8. ALLOW VLANs TO ACCESS WAN
+# ============================================================
+#
+# The existing WAN firewall zone provides NAT/MASQUERADE.
+#
+
+uci -q delete firewall.vlans_wan || true
+
+uci set firewall.vlans_wan='forwarding'
+uci set firewall.vlans_wan.src='vlans'
+uci set firewall.vlans_wan.dest='wan'
+
+
+# ============================================================
+# 9. PORT FORWARD FOR USERMACHINE WEBTOP
+# ============================================================
+#
+# OpenWrt WAN TCP 3000
+#          |
+#          | DNAT
+#          v
+# VLAN 20 Usermachine
+# 10.18.20.2:3000
+#
+
+uci -q delete firewall.webtop_forward || true
+
+uci set firewall.webtop_forward='redirect'
+uci set firewall.webtop_forward.name='Webtop-Port-Forward'
+uci set firewall.webtop_forward.src='wan'
+uci set firewall.webtop_forward.src_dport='3000'
+uci set firewall.webtop_forward.dest='vlans'
+uci set firewall.webtop_forward.dest_ip='10.18.20.2'
+uci set firewall.webtop_forward.dest_port='3000'
+uci set firewall.webtop_forward.proto='tcp'
+uci set firewall.webtop_forward.target='DNAT'
+
+
+# ============================================================
+# 10. APPLY FIREWALL CONFIGURATION
+# ============================================================
+# ============================================================
+# WireGuard VPN <-> VLAN Forwarding
+# ============================================================
+
+# Remove previous configuration to avoid duplicates
+uci -q delete firewall.wg || true
+uci -q delete firewall.vlans_to_wg || true
+uci -q delete firewall.wg_to_vlans || true
+
+# Create WireGuard firewall zone
+uci set firewall.wg='zone'
+uci set firewall.wg.name='wg'
+uci add_list firewall.wg.network='wg0'
+
+uci set firewall.wg.input='ACCEPT'
+uci set firewall.wg.output='ACCEPT'
+uci set firewall.wg.forward='ACCEPT'
+uci set firewall.wg.masq='0'
+
+# Allow VLAN -> WireGuard forwarding
+uci set firewall.vlans_to_wg='forwarding'
+uci set firewall.vlans_to_wg.src='vlans'
+uci set firewall.vlans_to_wg.dest='wg'
+
+# Allow WireGuard -> VLAN forwarding
+uci set firewall.wg_to_vlans='forwarding'
+uci set firewall.wg_to_vlans.src='wg'
+uci set firewall.wg_to_vlans.dest='vlans'
+
+
+uci commit firewall
+/etc/init.d/firewall restart
+
+# ============================================================
+# 11. CONFIGURE WIREGUARD VPN
+# ============================================================
+
+echo "Configuring WireGuard VPN..."
+
+WG_CONF="/shared/wireguard-client.conf"
+
+if [ ! -r "$WG_CONF" ]; then
+    echo "ERROR: Missing WireGuard configuration: $WG_CONF"
+    exit 1
+fi
+# Executed automatically by shared/firewall-autostart.sh using /bin/ash -e.
+# ============================================================
+# 1. CONFIGURE WAN & DNS
+# ============================================================
+
+# shared/firewall-autostart.sh supplies these from eth1 before any network restart.
+: "${WAN_IPADDR:?Run this file through shared/firewall-autostart.sh; initial WAN address is required}"
+: "${WAN_NETMASK:?Initial WAN netmask is required}"
+: "${WAN_GATEWAY:?Initial WAN gateway is required}"
+: "${WAN_PREFIX:?Initial WAN prefix is required}"
+
+uci set network.wan='interface'
+uci set network.wan.proto='static'
+uci set network.wan.device='eth1'
+uci set network.wan.ipaddr="$WAN_IPADDR"
+uci set network.wan.netmask="$WAN_NETMASK"
+uci set network.wan.gateway="$WAN_GATEWAY"
+#uci set network.wan.dns='8.8.8.8 1.1.1.1'
+uci set network.wan.dns='10.18.10.53'
+
+uci commit network
+#/etc/init.d/network restart
+
+sleep 1
+
+echo "nameserver 10.18.10.53" > /etc/resolv.conf
+#echo "nameserver 8.8.8.8" > /etc/resolv.conf
+#echo "nameserver 1.1.1.1" >> /etc/resolv.conf
+
+sleep 1
+
+
+# ============================================================
+# 2. ALLOW LuCI ACCESS FROM WAN
+# ============================================================
+
+uci -q delete firewall.allow_luci_wan || true
+
+uci set firewall.allow_luci_wan='rule'
+uci set firewall.allow_luci_wan.name='Allow-LuCI-WAN'
+uci set firewall.allow_luci_wan.src='wan'
+uci set firewall.allow_luci_wan.proto='tcp'
+uci set firewall.allow_luci_wan.dest_port='80'
+uci set firewall.allow_luci_wan.target='ACCEPT'
+
+uci commit firewall
+/etc/init.d/firewall restart
+
+sleep 1
+
+
+# ============================================================
+# 3. REMOVE DEFAULT LAN CONFIGURATION
+# ============================================================
+
+uci -q delete network.lan || true
+
+
+# ============================================================
+# 4. CONFIGURE VLAN 10
+#    Server Network: 10.18.10.0/24
+# ============================================================
+
+uci set network.vlan10='interface'
+uci set network.vlan10.device='eth0.10'
+uci set network.vlan10.proto='static'
+uci set network.vlan10.ipaddr='10.18.10.1'
+uci set network.vlan10.netmask='255.255.255.0'
+
+
+# ============================================================
+# 5. CONFIGURE VLAN 20
+#    User Network: 10.18.20.0/24
+# ============================================================
+
+uci set network.vlan20='interface'
+uci set network.vlan20.device='eth0.20'
+uci set network.vlan20.proto='static'
+uci set network.vlan20.ipaddr='10.18.20.1'
+uci set network.vlan20.netmask='255.255.255.0'
+
+
+# ============================================================
+# 6. CONFIGURE VLAN 30
+#    Kali/Admin Network: 10.18.30.0/24
+# ============================================================
+
+uci set network.vlan30='interface'
+uci set network.vlan30.device='eth0.30'
+uci set network.vlan30.proto='static'
+uci set network.vlan30.ipaddr='10.18.30.1'
+uci set network.vlan30.netmask='255.255.255.0'
+
+
+# ============================================================
+# 6.1. CONFIGURE VLAN 40
+#    NAC Network: 10.18.40.0/24
+# ============================================================
+
+uci set network.vlan40='interface'
+uci set network.vlan40.device='eth0.40'
+uci set network.vlan40.proto='static'
+uci set network.vlan40.ipaddr='10.18.40.1'
+uci set network.vlan40.netmask='255.255.255.0'
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 10
+#    
+# ============================================================
+uci set dhcp.vlan10='dhcp'
+uci set dhcp.vlan10.interface='vlan10'
+uci set dhcp.vlan10.start='100'
+uci set dhcp.vlan10.limit='101'
+uci set dhcp.vlan10.leasetime='12h'
+uci set dhcp.vlan10.ignore='0'
+uci set dhcp.vlan10.dhcpv4='server'
+uci set dhcp.vlan10.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 20
+#    
+# ============================================================
+uci set dhcp.vlan20='dhcp'
+uci set dhcp.vlan20.interface='vlan20'
+uci set dhcp.vlan20.start='100'
+uci set dhcp.vlan20.limit='101'
+uci set dhcp.vlan20.leasetime='12h'
+uci set dhcp.vlan20.ignore='0'
+uci set dhcp.vlan20.dhcpv4='server'
+uci set dhcp.vlan20.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 30
+#    
+# ============================================================
+uci set dhcp.vlan30='dhcp'
+uci set dhcp.vlan30.interface='vlan30'
+uci set dhcp.vlan30.start='100'
+uci set dhcp.vlan30.limit='101'
+uci set dhcp.vlan30.leasetime='12h'
+uci set dhcp.vlan30.ignore='0'
+uci set dhcp.vlan30.dhcpv4='server'
+uci set dhcp.vlan30.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 40
+#    
+# ============================================================
+uci set dhcp.vlan40='dhcp'
+uci set dhcp.vlan40.interface='vlan40'
+uci set dhcp.vlan40.start='100'
+uci set dhcp.vlan40.limit='101'
+uci set dhcp.vlan40.leasetime='12h'
+uci set dhcp.vlan40.ignore='0'
+uci set dhcp.vlan40.dhcpv4='server'
+uci set dhcp.vlan40.force='1'
+uci commit dhcp
+
+
+# Apply VLAN network configuration
+
+uci commit network
+#/etc/init.d/network restart
+
+sleep 1
+
+
+# ============================================================
+# 7. CREATE INTERNAL VLAN FIREWALL ZONE
+# ============================================================
+#
+# All three VLANs are placed in the same firewall zone.
+# Forwarding is ACCEPT so inter-VLAN routing is initially
+# permitted for the routing exercise.
+#
+
+uci -q delete firewall.vlans || true
+
+uci set firewall.vlans='zone'
+uci set firewall.vlans.name='vlans'
+
+uci add_list firewall.vlans.network='vlan10'
+uci add_list firewall.vlans.network='vlan20'
+uci add_list firewall.vlans.network='vlan30'
+uci add_list firewall.vlans.network='vlan40'
+
+uci set firewall.vlans.input='ACCEPT'
+uci set firewall.vlans.output='ACCEPT'
+uci set firewall.vlans.forward='ACCEPT'
+
+
+# ============================================================
+# 8. ALLOW VLANs TO ACCESS WAN
+# ============================================================
+#
+# The existing WAN firewall zone provides NAT/MASQUERADE.
+#
+
+uci -q delete firewall.vlans_wan || true
+
+uci set firewall.vlans_wan='forwarding'
+uci set firewall.vlans_wan.src='vlans'
+uci set firewall.vlans_wan.dest='wan'
+
+
+# ============================================================
+# 9. PORT FORWARD FOR USERMACHINE WEBTOP
+# ============================================================
+#
+# OpenWrt WAN TCP 3000
+#          |
+#          | DNAT
+#          v
+# VLAN 20 Usermachine
+# 10.18.20.2:3000
+#
+
+uci -q delete firewall.webtop_forward || true
+
+uci set firewall.webtop_forward='redirect'
+uci set firewall.webtop_forward.name='Webtop-Port-Forward'
+uci set firewall.webtop_forward.src='wan'
+uci set firewall.webtop_forward.src_dport='3000'
+uci set firewall.webtop_forward.dest='vlans'
+uci set firewall.webtop_forward.dest_ip='10.18.20.2'
+uci set firewall.webtop_forward.dest_port='3000'
+uci set firewall.webtop_forward.proto='tcp'
+uci set firewall.webtop_forward.target='DNAT'
+
+
+# ============================================================
+# 10. APPLY FIREWALL CONFIGURATION
+# ============================================================
+# ============================================================
+# WireGuard VPN <-> VLAN Forwarding
+# ============================================================
+
+# Remove previous configuration to avoid duplicates
+uci -q delete firewall.wg || true
+uci -q delete firewall.vlans_to_wg || true
+uci -q delete firewall.wg_to_vlans || true
+
+# Create WireGuard firewall zone
+uci set firewall.wg='zone'
+uci set firewall.wg.name='wg'
+uci add_list firewall.wg.network='wg0'
+
+uci set firewall.wg.input='ACCEPT'
+uci set firewall.wg.output='ACCEPT'
+uci set firewall.wg.forward='ACCEPT'
+uci set firewall.wg.masq='0'
+
+# Allow VLAN -> WireGuard forwarding
+uci set firewall.vlans_to_wg='forwarding'
+uci set firewall.vlans_to_wg.src='vlans'
+uci set firewall.vlans_to_wg.dest='wg'
+
+# Allow WireGuard -> VLAN forwarding
+uci set firewall.wg_to_vlans='forwarding'
+uci set firewall.wg_to_vlans.src='wg'
+uci set firewall.wg_to_vlans.dest='vlans'
+
+
+uci commit firewall
+/etc/init.d/firewall restart
+
+# ============================================================
+# 11. CONFIGURE WIREGUARD VPN
+# ============================================================
+
+echo "Configuring WireGuard VPN..."
+
+WG_CONF="/shared/wireguard-client.conf"
+
+if [ ! -r "$WG_CONF" ]; then
+    echo "ERROR: Missing WireGuard configuration: $WG_CONF"
+    exit 1
+fi
+
+# Extract values from UniFi configuration
+WG_PRIVATE_KEY=$(sed -n 's/^PrivateKey *= *//p' "$WG_CONF" | head -n 1)
+WG_PUBLIC_KEY=$(sed -n 's/^PublicKey *= *//p' "$WG_CONF" | head -n 1)
+#WG_PRESHARED_KEY=$(sed -n 's/^PresharedKey *= *//p' "$WG_CONF" | head -n 1)
+
+# Validate required keys
+[ -n "$WG_PRIVATE_KEY" ] || exit 1
+[ -n "$WG_PUBLIC_KEY" ] || exit 1
+
+# Remove previous WireGuard configuration
+ifdown wg0 2>/dev/null || true
+uci -q delete network.wg0 || true
+uci -q delete network.unifi || true
+
+# Configure WireGuard interface
+uci set network.wg0='interface'
+uci set network.wg0.proto='wireguard'
+uci set network.wg0.private_key="$WG_PRIVATE_KEY"
+uci add_list network.wg0.addresses='172.30.0.19/32'
+
+# Configure UniFi peer
+uci set network.unifi='wireguard_wg0'
+uci set network.unifi.public_key="$WG_PUBLIC_KEY"
+uci set network.unifi.endpoint_host='192.168.232.252'
+uci set network.unifi.endpoint_port='51820'
+uci set network.unifi.persistent_keepalive='25'
+
+#if [ -n "$WG_PRESHARED_KEY" ]; then
+#    uci set network.unifi.preshared_key="$WG_PRESHARED_KEY"
+#fi
+
+
+# Split-tunnel routing to Students 1-33 and Teacher 34
+#uci -q delete network.unifi.allowed_ips
+
+uci add_list network.unifi.allowed_ips='10.1.0.0/16'
+uci add_list network.unifi.allowed_ips='10.2.0.0/16'
+uci add_list network.unifi.allowed_ips='10.3.0.0/16'
+uci add_list network.unifi.allowed_ips='10.4.0.0/16'
+uci add_list network.unifi.allowed_ips='10.5.0.0/16'
+uci add_list network.unifi.allowed_ips='10.6.0.0/16'
+uci add_list network.unifi.allowed_ips='10.7.0.0/16'
+uci add_list network.unifi.allowed_ips='10.8.0.0/16'
+uci add_list network.unifi.allowed_ips='10.9.0.0/16'
+uci add_list network.unifi.allowed_ips='10.10.0.0/16'
+uci add_list network.unifi.allowed_ips='10.11.0.0/16'
+uci add_list network.unifi.allowed_ips='10.12.0.0/16'
+uci add_list network.unifi.allowed_ips='10.13.0.0/16'
+uci add_list network.unifi.allowed_ips='10.14.0.0/16'
+uci add_list network.unifi.allowed_ips='10.15.0.0/16'
+uci add_list network.unifi.allowed_ips='10.16.0.0/16'
+uci add_list network.unifi.allowed_ips='10.17.0.0/16'
+uci add_list network.unifi.allowed_ips='10.19.0.0/16'
+uci add_list network.unifi.allowed_ips='10.20.0.0/16'
+uci add_list network.unifi.allowed_ips='10.21.0.0/16'
+uci add_list network.unifi.allowed_ips='10.22.0.0/16'
+uci add_list network.unifi.allowed_ips='10.23.0.0/16'
+uci add_list network.unifi.allowed_ips='10.24.0.0/16'
+uci add_list network.unifi.allowed_ips='10.25.0.0/16'
+uci add_list network.unifi.allowed_ips='10.26.0.0/16'
+uci add_list network.unifi.allowed_ips='10.27.0.0/16'
+uci add_list network.unifi.allowed_ips='10.28.0.0/16'
+uci add_list network.unifi.allowed_ips='10.29.0.0/16'
+uci add_list network.unifi.allowed_ips='10.30.0.0/16'
+uci add_list network.unifi.allowed_ips='10.31.0.0/16'
+uci add_list network.unifi.allowed_ips='10.32.0.0/16'
+uci add_list network.unifi.allowed_ips='10.33.0.0/16'
+
+# Local VLAN networks
+#uci add_list network.unifi.allowed_ips='10.18.10.0/24'
+#uci add_list network.unifi.allowed_ips='10.18.20.0/24'
+#uci add_list network.unifi.allowed_ips='10.18.30.0/24'
+
+# Teacher's Kathara laboratory
+uci add_list network.unifi.allowed_ips='10.34.0.0/16'
+
+# All WireGuard tunnel addresses
+uci add_list network.unifi.allowed_ips='172.30.0.0/24'
+
+# Enable automatic routes for AllowedIPs
+uci set network.unifi.route_allowed_ips='1'
+
+
+
+uci set network.wg0.listen_port='51823'
+# Save and activate
+uci commit network
+
+/etc/init.d/network restart
+sleep 3
+
+# Apply DHCP configuration after VLAN interfaces are ready
+/etc/init.d/dnsmasq restart
+sleep 2
+
+# Extract values from UniFi configuration
+WG_PRIVATE_KEY=$(sed -n 's/^PrivateKey *= *//p' "$WG_CONF" | head -n 1)
+WG_PUBLIC_KEY=$(sed -n 's/^PublicKey *= *//p' "$WG_CONF" | head -n 1)
+#WG_PRESHARED_KEY=$(sed -n 's/^PresharedKey *= *//p' "$WG_CONF" | head -n 1)
+
+# Validate required keys
+[ -n "$WG_PRIVATE_KEY" ] || exit 1
+[ -n "$WG_PUBLIC_KEY" ] || exit 1
+
+# Remove previous WireGuard configuration
+ifdown wg0 2>/dev/null || true
+uci -q delete network.wg0 || true
+uci -q delete network.unifi || true
+
+# Configure WireGuard interface
+uci set network.wg0='interface'
+uci set network.wg0.proto='wireguard'
+uci set network.wg0.private_key="$WG_PRIVATE_KEY"
+uci add_list network.wg0.addresses='172.30.0.19/32'
+
+# Configure UniFi peer
+uci set network.unifi='wireguard_wg0'
+uci set network.unifi.public_key="$WG_PUBLIC_KEY"
+uci set network.unifi.endpoint_host='192.168.232.252'
+uci set network.unifi.endpoint_port='51820'
+uci set network.unifi.persistent_keepalive='25'
+
+#if [ -n "$WG_PRESHARED_KEY" ]; then
+#    uci set network.unifi.preshared_key="$WG_PRESHARED_KEY"
+#fi
+
+
+# Split-tunnel routing to Students 1-33 and Teacher 34
+#uci -q delete network.unifi.allowed_ips
+
+uci add_list network.unifi.allowed_ips='10.1.0.0/16'
+uci add_list network.unifi.allowed_ips='10.2.0.0/16'
+uci add_list network.unifi.allowed_ips='10.3.0.0/16'
+uci add_list network.unifi.allowed_ips='10.4.0.0/16'
+uci add_list network.unifi.allowed_ips='10.5.0.0/16'
+uci add_list network.unifi.allowed_ips='10.6.0.0/16'
+uci add_list network.unifi.allowed_ips='10.7.0.0/16'
+uci add_list network.unifi.allowed_ips='10.8.0.0/16'
+uci add_list network.unifi.allowed_ips='10.9.0.0/16'
+uci add_list network.unifi.allowed_ips='10.10.0.0/16'
+uci add_list network.unifi.allowed_ips='10.11.0.0/16'
+uci add_list network.unifi.allowed_ips='10.12.0.0/16'
+uci add_list network.unifi.allowed_ips='10.13.0.0/16'
+uci add_list network.unifi.allowed_ips='10.14.0.0/16'
+uci add_list network.unifi.allowed_ips='10.15.0.0/16'
+uci add_list network.unifi.allowed_ips='10.16.0.0/16'
+uci add_list network.unifi.allowed_ips='10.17.0.0/16'
+uci add_list network.unifi.allowed_ips='10.19.0.0/16'
+uci add_list network.unifi.allowed_ips='10.20.0.0/16'
+uci add_list network.unifi.allowed_ips='10.21.0.0/16'
+uci add_list network.unifi.allowed_ips='10.22.0.0/16'
+uci add_list network.unifi.allowed_ips='10.23.0.0/16'
+uci add_list network.unifi.allowed_ips='10.24.0.0/16'
+uci add_list network.unifi.allowed_ips='10.25.0.0/16'
+uci add_list network.unifi.allowed_ips='10.26.0.0/16'
+uci add_list network.unifi.allowed_ips='10.27.0.0/16'
+uci add_list network.unifi.allowed_ips='10.28.0.0/16'
+uci add_list network.unifi.allowed_ips='10.29.0.0/16'
+uci add_list network.unifi.allowed_ips='10.30.0.0/16'
+uci add_list network.unifi.allowed_ips='10.31.0.0/16'
+uci add_list network.unifi.allowed_ips='10.32.0.0/16'
+uci add_list network.unifi.allowed_ips='10.33.0.0/16'
+
+# Local VLAN networks
+#uci add_list network.unifi.allowed_ips='10.18.10.0/24'
+#uci add_list network.unifi.allowed_ips='10.18.20.0/24'
+#uci add_list network.unifi.allowed_ips='10.18.30.0/24'
+
+# Teacher's Kathara laboratory
+uci add_list network.unifi.allowed_ips='10.34.0.0/16'
+
+# All WireGuard tunnel addresses
+uci add_list network.unifi.allowed_ips='172.30.0.0/24'
+
+# Enable automatic routes for AllowedIPs
+uci set network.unifi.route_allowed_ips='1'
+
+
+
+uci set network.wg0.listen_port='51823'
+# Save and activate
+uci commit network
+
+/etc/init.d/network restart
+sleep 3
+
+# Apply DHCP configuration after VLAN interfaces are ready
+/etc/init.d/dnsmasq restart
+sleep 2
+
+echo "nameserver 10.18.10.53" > /etc/resolv.conf
+#echo "nameserver 8.8.8.8" > /etc/resolv.conf
+#echo "nameserver 1.1.1.1" >> /etc/resolv.conf
+
+sleep 1
+
+
+# ============================================================
+# 2. ALLOW LuCI ACCESS FROM WAN
+# ============================================================
+
+uci -q delete firewall.allow_luci_wan || true
+
+uci set firewall.allow_luci_wan='rule'
+uci set firewall.allow_luci_wan.name='Allow-LuCI-WAN'
+uci set firewall.allow_luci_wan.src='wan'
+uci set firewall.allow_luci_wan.proto='tcp'
+uci set firewall.allow_luci_wan.dest_port='80'
+uci set firewall.allow_luci_wan.target='ACCEPT'
+
+uci commit firewall
+/etc/init.d/firewall restart
+
+sleep 1
+
+
+# ============================================================
+# 3. REMOVE DEFAULT LAN CONFIGURATION
+# ============================================================
+
+uci -q delete network.lan || true
+
+
+# ============================================================
+# 4. CONFIGURE VLAN 10
+#    Server Network: 10.18.10.0/24
+# ============================================================
+
+uci set network.vlan10='interface'
+uci set network.vlan10.device='eth0.10'
+uci set network.vlan10.proto='static'
+uci set network.vlan10.ipaddr='10.18.10.1'
+uci set network.vlan10.netmask='255.255.255.0'
+
+
+# ============================================================
+# 5. CONFIGURE VLAN 20
+#    User Network: 10.18.20.0/24
+# ============================================================
+
+uci set network.vlan20='interface'
+uci set network.vlan20.device='eth0.20'
+uci set network.vlan20.proto='static'
+uci set network.vlan20.ipaddr='10.18.20.1'
+uci set network.vlan20.netmask='255.255.255.0'
+
+
+# ============================================================
+# 6. CONFIGURE VLAN 30
+#    Kali/Admin Network: 10.18.30.0/24
+# ============================================================
+
+uci set network.vlan30='interface'
+uci set network.vlan30.device='eth0.30'
+uci set network.vlan30.proto='static'
+uci set network.vlan30.ipaddr='10.18.30.1'
+uci set network.vlan30.netmask='255.255.255.0'
+
+
+# ============================================================
+# 6.1. CONFIGURE VLAN 40
+#    NAC Network: 10.18.40.0/24
+# ============================================================
+
+uci set network.vlan40='interface'
+uci set network.vlan40.device='eth0.40'
+uci set network.vlan40.proto='static'
+uci set network.vlan40.ipaddr='10.18.40.1'
+uci set network.vlan40.netmask='255.255.255.0'
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 10
+#    
+# ============================================================
+uci set dhcp.vlan10='dhcp'
+uci set dhcp.vlan10.interface='vlan10'
+uci set dhcp.vlan10.start='100'
+uci set dhcp.vlan10.limit='101'
+uci set dhcp.vlan10.leasetime='12h'
+uci set dhcp.vlan10.ignore='0'
+uci set dhcp.vlan10.dhcpv4='server'
+uci set dhcp.vlan10.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 20
+#    
+# ============================================================
+uci set dhcp.vlan20='dhcp'
+uci set dhcp.vlan20.interface='vlan20'
+uci set dhcp.vlan20.start='100'
+uci set dhcp.vlan20.limit='101'
+uci set dhcp.vlan20.leasetime='12h'
+uci set dhcp.vlan20.ignore='0'
+uci set dhcp.vlan20.dhcpv4='server'
+uci set dhcp.vlan20.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 30
+#    
+# ============================================================
+uci set dhcp.vlan30='dhcp'
+uci set dhcp.vlan30.interface='vlan30'
+uci set dhcp.vlan30.start='100'
+uci set dhcp.vlan30.limit='101'
+uci set dhcp.vlan30.leasetime='12h'
+uci set dhcp.vlan30.ignore='0'
+uci set dhcp.vlan30.dhcpv4='server'
+uci set dhcp.vlan30.force='1'
+uci commit dhcp
+
+# ============================================================
+# 6.2 CONFIGURE DHCP VLAN 40
+#    
+# ============================================================
+uci set dhcp.vlan40='dhcp'
+uci set dhcp.vlan40.interface='vlan40'
+uci set dhcp.vlan40.start='100'
+uci set dhcp.vlan40.limit='101'
+uci set dhcp.vlan40.leasetime='12h'
+uci set dhcp.vlan40.ignore='0'
+uci set dhcp.vlan40.dhcpv4='server'
+uci set dhcp.vlan40.force='1'
+uci commit dhcp
+
+
+# Apply VLAN network configuration
+
+uci commit network
+#/etc/init.d/network restart
+
+sleep 1
+
+
+# ============================================================
+# 7. CREATE INTERNAL VLAN FIREWALL ZONE
+# ============================================================
+#
+# All three VLANs are placed in the same firewall zone.
+# Forwarding is ACCEPT so inter-VLAN routing is initially
+# permitted for the routing exercise.
+#
+
+uci -q delete firewall.vlans || true
+
+uci set firewall.vlans='zone'
+uci set firewall.vlans.name='vlans'
+
+uci add_list firewall.vlans.network='vlan10'
+uci add_list firewall.vlans.network='vlan20'
+uci add_list firewall.vlans.network='vlan30'
+uci add_list firewall.vlans.network='vlan40'
+
+uci set firewall.vlans.input='ACCEPT'
+uci set firewall.vlans.output='ACCEPT'
+uci set firewall.vlans.forward='ACCEPT'
+
+
+# ============================================================
+# 8. ALLOW VLANs TO ACCESS WAN
+# ============================================================
+#
+# The existing WAN firewall zone provides NAT/MASQUERADE.
+#
+
+uci -q delete firewall.vlans_wan || true
+
+uci set firewall.vlans_wan='forwarding'
+uci set firewall.vlans_wan.src='vlans'
+uci set firewall.vlans_wan.dest='wan'
+
+
+# ============================================================
+# 9. PORT FORWARD FOR USERMACHINE WEBTOP
+# ============================================================
+#
+# OpenWrt WAN TCP 3000
+#          |
+#          | DNAT
+#          v
+# VLAN 20 Usermachine
+# 10.18.20.2:3000
+#
+
+uci -q delete firewall.webtop_forward || true
+
+uci set firewall.webtop_forward='redirect'
+uci set firewall.webtop_forward.name='Webtop-Port-Forward'
+uci set firewall.webtop_forward.src='wan'
+uci set firewall.webtop_forward.src_dport='3000'
+uci set firewall.webtop_forward.dest='vlans'
+uci set firewall.webtop_forward.dest_ip='10.18.20.2'
+uci set firewall.webtop_forward.dest_port='3000'
+uci set firewall.webtop_forward.proto='tcp'
+uci set firewall.webtop_forward.target='DNAT'
+
+
+# ============================================================
+# 10. APPLY FIREWALL CONFIGURATION
+# ============================================================
+# ============================================================
+# WireGuard VPN <-> VLAN Forwarding
+# ============================================================
+
+# Remove previous configuration to avoid duplicates
+uci -q delete firewall.wg || true
+uci -q delete firewall.vlans_to_wg || true
+uci -q delete firewall.wg_to_vlans || true
+
+# Create WireGuard firewall zone
+uci set firewall.wg='zone'
+uci set firewall.wg.name='wg'
+uci add_list firewall.wg.network='wg0'
+
+uci set firewall.wg.input='ACCEPT'
+uci set firewall.wg.output='ACCEPT'
+uci set firewall.wg.forward='ACCEPT'
+uci set firewall.wg.masq='0'
+
+# Allow VLAN -> WireGuard forwarding
+uci set firewall.vlans_to_wg='forwarding'
+uci set firewall.vlans_to_wg.src='vlans'
+uci set firewall.vlans_to_wg.dest='wg'
+
+# Allow WireGuard -> VLAN forwarding
+uci set firewall.wg_to_vlans='forwarding'
+uci set firewall.wg_to_vlans.src='wg'
+uci set firewall.wg_to_vlans.dest='vlans'
+
+
+uci commit firewall
+/etc/init.d/firewall restart
+
+# ============================================================
+# 11. CONFIGURE WIREGUARD VPN
+# ============================================================
+
+echo "Configuring WireGuard VPN..."
+
+WG_CONF="/shared/wireguard-client.conf"
+
+if [ ! -r "$WG_CONF" ]; then
+    echo "ERROR: Missing WireGuard configuration: $WG_CONF"
+    exit 1
+fi
+
+# Extract values from UniFi configuration
+WG_PRIVATE_KEY=$(sed -n 's/^PrivateKey *= *//p' "$WG_CONF" | head -n 1)
+WG_PUBLIC_KEY=$(sed -n 's/^PublicKey *= *//p' "$WG_CONF" | head -n 1)
+#WG_PRESHARED_KEY=$(sed -n 's/^PresharedKey *= *//p' "$WG_CONF" | head -n 1)
+
+# Validate required keys
+[ -n "$WG_PRIVATE_KEY" ] || exit 1
+[ -n "$WG_PUBLIC_KEY" ] || exit 1
+
+# Remove previous WireGuard configuration
+ifdown wg0 2>/dev/null || true
+uci -q delete network.wg0 || true
+uci -q delete network.unifi || true
+
+# Configure WireGuard interface
+uci set network.wg0='interface'
+uci set network.wg0.proto='wireguard'
+uci set network.wg0.private_key="$WG_PRIVATE_KEY"
+uci add_list network.wg0.addresses='172.30.0.19/32'
+
+# Configure UniFi peer
+uci set network.unifi='wireguard_wg0'
+uci set network.unifi.public_key="$WG_PUBLIC_KEY"
+uci set network.unifi.endpoint_host='192.168.232.252'
+uci set network.unifi.endpoint_port='51820'
+uci set network.unifi.persistent_keepalive='25'
+
+#if [ -n "$WG_PRESHARED_KEY" ]; then
+#    uci set network.unifi.preshared_key="$WG_PRESHARED_KEY"
+#fi
+
+
+# Split-tunnel routing to Students 1-33 and Teacher 34
+#uci -q delete network.unifi.allowed_ips
+
+uci add_list network.unifi.allowed_ips='10.1.0.0/16'
+uci add_list network.unifi.allowed_ips='10.2.0.0/16'
+uci add_list network.unifi.allowed_ips='10.3.0.0/16'
+uci add_list network.unifi.allowed_ips='10.4.0.0/16'
+uci add_list network.unifi.allowed_ips='10.5.0.0/16'
+uci add_list network.unifi.allowed_ips='10.6.0.0/16'
+uci add_list network.unifi.allowed_ips='10.7.0.0/16'
+uci add_list network.unifi.allowed_ips='10.8.0.0/16'
+uci add_list network.unifi.allowed_ips='10.9.0.0/16'
+uci add_list network.unifi.allowed_ips='10.10.0.0/16'
+uci add_list network.unifi.allowed_ips='10.11.0.0/16'
+uci add_list network.unifi.allowed_ips='10.12.0.0/16'
+uci add_list network.unifi.allowed_ips='10.13.0.0/16'
+uci add_list network.unifi.allowed_ips='10.14.0.0/16'
+uci add_list network.unifi.allowed_ips='10.15.0.0/16'
+uci add_list network.unifi.allowed_ips='10.16.0.0/16'
+uci add_list network.unifi.allowed_ips='10.17.0.0/16'
+uci add_list network.unifi.allowed_ips='10.19.0.0/16'
+uci add_list network.unifi.allowed_ips='10.20.0.0/16'
+uci add_list network.unifi.allowed_ips='10.21.0.0/16'
+uci add_list network.unifi.allowed_ips='10.22.0.0/16'
+uci add_list network.unifi.allowed_ips='10.23.0.0/16'
+uci add_list network.unifi.allowed_ips='10.24.0.0/16'
+uci add_list network.unifi.allowed_ips='10.25.0.0/16'
+uci add_list network.unifi.allowed_ips='10.26.0.0/16'
+uci add_list network.unifi.allowed_ips='10.27.0.0/16'
+uci add_list network.unifi.allowed_ips='10.28.0.0/16'
+uci add_list network.unifi.allowed_ips='10.29.0.0/16'
+uci add_list network.unifi.allowed_ips='10.30.0.0/16'
+uci add_list network.unifi.allowed_ips='10.31.0.0/16'
+uci add_list network.unifi.allowed_ips='10.32.0.0/16'
+uci add_list network.unifi.allowed_ips='10.33.0.0/16'
+
+# Local VLAN networks
+#uci add_list network.unifi.allowed_ips='10.18.10.0/24'
+#uci add_list network.unifi.allowed_ips='10.18.20.0/24'
+#uci add_list network.unifi.allowed_ips='10.18.30.0/24'
+
+# Teacher's Kathara laboratory
+uci add_list network.unifi.allowed_ips='10.34.0.0/16'
+
+# All WireGuard tunnel addresses
+uci add_list network.unifi.allowed_ips='172.30.0.0/24'
+
+# Enable automatic routes for AllowedIPs
+uci set network.unifi.route_allowed_ips='1'
+
+
+
+uci set network.wg0.listen_port='51823'
+# Save and activate
+uci commit network
+
+/etc/init.d/network restart
+sleep 3
+
+# Apply DHCP configuration after VLAN interfaces are ready
+/etc/init.d/dnsmasq restart
+sleep 2
+
+ifup wg0
+
+
+# ============================================================
+# 12. DISPLAY CONFIGURATION
+# ============================================================
+
+echo ""
+echo "============================================"
+echo " OpenWrt Kathara configuration completed"
+echo "============================================"
+echo ""
+echo "WAN:"
+echo "  eth1"
+echo "  $WAN_IPADDR/$WAN_PREFIX"
+echo "  Gateway: $WAN_GATEWAY"
+echo ""
+echo "VLAN 10:"
+echo "  eth0.10"
+echo "  10.18.10.1/24"
+echo ""
+echo "VLAN 20:"
+echo "  eth0.20"
+echo "  10.18.20.1/24"
+echo ""
+echo "VLAN 30:"
+echo "  eth0.30"
+echo "  10.18.30.1/24"
+echo ""
+echo "Webtop port forwarding:"
+echo "  WAN:3000 -> 10.18.20.2:3000"
+echo ""
+echo "OpenWrt Kathara firewall started."
+echo "WireGuard configuration completed."

@@ -1,0 +1,20 @@
+#!/bin/sh
+
+echo "Configuring EveBox..."
+
+# Configure management interface
+ip link set eth0 up
+ip addr replace 192.168.50.2/24 dev eth0
+
+# Start EveBox Server
+evebox server \
+    --sqlite \
+    --host 0.0.0.0 \
+    --port 5636 \
+    --no-tls \
+    --no-auth \
+    > /var/log/evebox-server.log 2>&1 &
+
+echo "EveBox Server started."
+echo "IP: 192.168.50.2"
+echo "Web UI: http://localhost:5636"

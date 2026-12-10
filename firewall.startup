@@ -1,0 +1,3 @@
+#!/bin/ash
+# OpenWrt autoconfiguration is launched by firewall[exec] in lab.conf.
+# The explicit ash call reads the script from /shared after creating /var/log.

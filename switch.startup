@@ -1,0 +1,99 @@
+#!/bin/bash
+set -euo pipefail
+
+echo '=== Starting Open vSwitch ==='
+
+# Preserve the existing OVS startup method (no ovs-vswitchd monitor).
+if ! ovsdb-client --timeout=3 list-dbs unix:/var/run/openvswitch/db.sock >/dev/null 2>&1; then
+    /usr/share/openvswitch/scripts/ovs-ctl --no-ovs-vswitchd start
+fi
+
+if ! ovs-appctl -t ovs-vswitchd version >/dev/null 2>&1; then
+    if ! pgrep -x ovs-vswitchd >/dev/null 2>&1; then
+        rm -f /var/run/openvswitch/ovs-vswitchd.pid
+    fi
+    ovs-vswitchd unix:/var/run/openvswitch/db.sock \
+        --pidfile --detach --no-chdir \
+        --log-file=/var/log/openvswitch/ovs-vswitchd.log
+fi
+
+ovs-vsctl --timeout=15 --may-exist add-br s1
+
+# Existing network ports and VLAN assignments: unchanged.
+for interface in eth0 eth1 eth2 eth3 eth4 eth5 eth8; do
+    ip link set "$interface" up
+    ovs-vsctl --timeout=15 --may-exist add-port s1 "$interface"
+done
+ip link set s1 up
+
+ovs-vsctl --timeout=15 set port eth0 tag=10
+ovs-vsctl --timeout=15 set port eth1 tag=20
+ovs-vsctl --timeout=15 set port eth2 vlan_mode=trunk trunks=10,20,30,40
+ovs-vsctl --timeout=15 set port eth3 tag=30
+ovs-vsctl --timeout=15 set port eth4 tag=10
+ovs-vsctl --timeout=15 set port eth5 tag=20
+ovs-vsctl --timeout=15 set port eth8 tag=10
+
+# Dedicated RADIUS management link, not part of OVS.
+ip link set eth7 up
+ip addr replace 10.18.50.1/24 dev eth7
+
+# Put the client-facing eth6 on a Linux bridge for wired hostapd.
+# Only the veth peer nac-ovs is attached to OVS (access VLAN 40).
+ovs-vsctl --timeout=15 --if-exists del-port s1 eth6
+ip link set eth6 up
+if ! ip link show br-nac >/dev/null 2>&1; then
+    ip link add br-nac type bridge
+fi
+ip link set br-nac up
+ip link set eth6 master br-nac
+
+if ! ip link show nac-bridge >/dev/null 2>&1 || ! ip link show nac-ovs >/dev/null 2>&1; then
+    # Recreate both peers together if a partial pair is left behind.
+    ip link del nac-bridge 2>/dev/null || true
+    ip link del nac-ovs 2>/dev/null || true
+    ip link add nac-bridge type veth peer name nac-ovs
+fi
+ip link set nac-bridge master br-nac
+ip link set nac-bridge up
+ip link set nac-ovs up
+ovs-vsctl --timeout=15 --may-exist add-port s1 nac-ovs
+ovs-vsctl --timeout=15 set port nac-ovs tag=40
+
+NAC_PORT=$(ovs-vsctl --timeout=15 get Interface nac-ovs ofport)
+if ! [[ "$NAC_PORT" =~ ^[0-9]+$ ]] || (( NAC_PORT <= 0 )); then
+    echo "ERROR: invalid nac-ovs OpenFlow port: $NAC_PORT" >&2
+    exit 1
+fi
+
+# Deny client-originated traffic before starting authentication.
+# The authorization gate is responsible for dynamically discovering the
+# client MAC, blocking return traffic, and opening/closing access.
+ovs-ofctl -O OpenFlow13 add-flow s1 \
+    "priority=210,in_port=$NAC_PORT,actions=drop"
+ovs-ofctl -O OpenFlow13 add-flow s1 \
+    'priority=0,actions=NORMAL'
+
+# Ensure shared configuration exists before starting services.
+for file in /shared/hostapd-nac.conf /shared/nac-gate.sh; do
+    if [ ! -f "$file" ]; then
+        echo "ERROR: required configuration not found: $file" >&2
+        exit 1
+    fi
+done
+
+mkdir -p /run/hostapd
+if ! pgrep -x hostapd >/dev/null 2>&1; then
+    hostapd -B /shared/hostapd-nac.conf
+fi
+
+# Avoid duplicate gate processes when startup is re-executed.
+if ! pgrep -f '^/bin/bash /shared/nac-gate.sh$' >/dev/null 2>&1; then
+    nohup /bin/bash /shared/nac-gate.sh >/tmp/nac-gate.log 2>&1 &
+fi
+
+echo '=== OVS configuration ==='
+ovs-vsctl --timeout=15 show
+printf 'eth0 VLAN10 | eth1 VLAN20 | eth2 trunk 10,20,30,40 | eth3 VLAN30 | eth4 VLAN10 | eth5 VLAN20\n'
+printf 'eth6 -> br-nac -> nac-ovs (OpenFlow port %s, VLAN40) | eth7 -> 10.34.50.1/24 (RADIUS)\n' "$NAC_PORT"
+echo '=== Switch startup completed ==='

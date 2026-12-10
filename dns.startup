@@ -1,0 +1,22 @@
+#!/bin/bash
+
+# Configure network interface
+ip link set eth0 up
+
+ip addr add 10.18.10.53/24 dev eth0
+
+ip route replace default via 10.18.10.1
+
+# Create configuration directory
+mkdir -p /etc/dns
+
+# Set DNS server hostname
+export DNS_SERVER_DOMAIN=dns.kathara.lab
+
+# Start Technitium DNS Server
+cd /opt/technitium/dns
+
+nohup /usr/bin/dotnet \
+    /opt/technitium/dns/DnsServerApp.dll \
+    /etc/dns \
+    > /var/log/technitium.log 2>&1 &

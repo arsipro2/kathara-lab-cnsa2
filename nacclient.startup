@@ -1,0 +1,13 @@
+#!/bin/bash
+set -e
+
+ip link set eth0 up
+ip -4 addr flush dev eth0
+
+mkdir -p /run/wpa_supplicant
+
+wpa_supplicant -B -i eth0 -D wired \
+    -c /shared/wpa_supplicant-wired.conf
+
+nohup /bin/bash /shared/nac-client-dhcp.sh \
+    >/tmp/nac-client-dhcp.log 2>&1 &

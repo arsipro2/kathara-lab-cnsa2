@@ -1,0 +1,47 @@
+#!/bin/bash
+set -e
+
+ip link set eth0 up
+ip addr replace 10.18.50.2/24 dev eth0
+
+CONF=/etc/freeradius/3.0
+
+if [ ! -f "$CONF/clients.conf" ]; then
+    echo "ERROR: FreeRADIUS configuration missing"
+    exit 1
+fi
+
+if ! grep -q 'client kathara_ovs_nac {' "$CONF/clients.conf"; then
+cat >> "$CONF/clients.conf" <<'EOF'
+
+client kathara_ovs_nac {
+    ipaddr = 10.18.50.1
+    secret = ReplaceWithStrongLabSecret2026
+    shortname = kathara-nac
+}
+EOF
+fi
+
+# Enable SQL module
+ln -sfn ../mods-available/sql "$CONF/mods-enabled/sql"
+
+# Disable local file-based credential retrieval
+for SITE in default inner-tunnel; do
+    sed -i -E \
+        's/^([[:space:]]*)files[[:space:]]*$/\1# files/' \
+        "$CONF/sites-enabled/$SITE"
+done
+
+# Remove previously configured local student credentials
+sed -i '/^nacstudent Cleartext-Password/d' \
+    "$CONF/mods-config/files/authorize"
+
+# Validate FreeRADIUS configuration
+freeradius -XC
+
+# Start FreeRADIUS
+freeradius -f >/tmp/freeradius-nac.log 2>&1 &
+
+echo "nameserver 10.18.10.53" > /etc/resolv.conf
+#echo "nameserver 8.8.8.8" > /etc/resolv.conf # DNS server
+#echo "nameserver 1.1.1.1" >> /etc/resolv.conf # DNS server
